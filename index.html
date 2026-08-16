@@ -1,0 +1,2606 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>نظام إدارة ساعات المدرسات - ثانوية السيدة عائشة رضي الله عنها</title>
+
+    <meta name="theme-color" content="#0d3326" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="ساعات عائشة" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" href="./icons/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+
+    <!-- الخطوط والأيقونات -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@200;300;400;500;700;800;900&family=Amiri:wght@400;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+    <!-- مكتبة تصدير Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js">
+    </script>
+
+    <style>
+        /* ===== المتغيرات ===== */
+        :root {
+            --primary: #1a4d3a;
+            --primary-light: #2d6b4f;
+            --primary-dark: #0d3326;
+            --accent: #c9a961;
+            --accent-light: #d4b876;
+            --accent-dark: #a88a47;
+            --bg: #f5f3ee;
+            --bg-alt: #ebe7dc;
+            --bg-card: #ffffff;
+            --text: #1a1a1a;
+            --text-light: #6b6b6b;
+            --text-muted: #9a9a9a;
+            --border: #e0dccd;
+            --border-light: #ede9dd;
+            --danger: #c0392b;
+            --success: #27ae60;
+            --warning: #d68910;
+            --info: #2980b9;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.08);
+            --radius: 12px;
+            --radius-sm: 8px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* ===== الترويسة ===== */
+        .header {
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary), var(--primary-light));
+            color: white;
+            box-shadow: var(--shadow-md);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            overflow: hidden;
+        }
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-light), var(--accent));
+        }
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            position: relative;
+            z-index: 1;
+        }
+        .logo {
+            width: 72px;
+            height: 72px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+            flex-shrink: 0;
+            border: 3px solid var(--accent);
+            transition: var(--transition);
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .logo:hover {
+            transform: scale(1.05) rotate(5deg);
+        }
+        .logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 50%;
+        }
+        .header-info {
+            flex: 1;
+        }
+        .header-info h1 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            margin-bottom: 0.3rem;
+            color: var(--accent-light);
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        .header-info .subtitle {
+            font-size: 0.85rem;
+            opacity: 0.9;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .header-info .subtitle i {
+            color: var(--accent-light);
+        }
+        .header-meta {
+            text-align: left;
+            font-size: 0.85rem;
+            background: rgba(0, 0, 0, 0.15);
+            padding: 0.6rem 1rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid rgba(201, 169, 97, 0.3);
+            backdrop-filter: blur(10px);
+        }
+        .header-meta i {
+            margin-left: 0.4rem;
+            color: var(--accent-light);
+        }
+
+        /* ===== شريط التبويبات ===== */
+        .nav-tabs {
+            background: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);
+            position: sticky;
+            top: 0;
+            z-index: 99;
+        }
+        .nav-tabs-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 1rem;
+            display: flex;
+            gap: 0.15rem;
+            overflow-x: auto;
+            scrollbar-width: thin;
+        }
+        .nav-tab {
+            padding: 1rem 1.25rem;
+            background: transparent;
+            border: none;
+            color: var(--text-light);
+            font-family: inherit;
+            font-size: 0.92rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            border-bottom: 3px solid transparent;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .nav-tab:hover {
+            color: var(--primary);
+            background: var(--bg-alt);
+        }
+        .nav-tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--accent);
+            background: linear-gradient(180deg, transparent, rgba(201, 169, 97, 0.08));
+            font-weight: 700;
+        }
+
+        /* ===== المحتوى ===== */
+        .main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            position: relative;
+            z-index: 1;
+        }
+        .page {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+        .page.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .page-title {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        .page-title i {
+            color: var(--accent);
+        }
+        .page-subtitle {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        /* ===== الأزرار ===== */
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-primary:hover {
+            background: var(--primary-light);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow);
+        }
+        .btn-accent {
+            background: var(--accent);
+            color: white;
+        }
+        .btn-accent:hover {
+            background: var(--accent-dark);
+        }
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+        .btn-secondary {
+            background: var(--bg-alt);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+        .btn-outline {
+            background: transparent;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+        .btn-sm {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.8rem;
+        }
+        .btn-icon {
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            justify-content: center;
+        }
+        .btn-block {
+            width: 100%;
+            justify-content: center;
+        }
+
+        /* ===== البطاقات ===== */
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border-light);
+        }
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-light);
+            flex-wrap: wrap;
+        }
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .card-title i {
+            color: var(--accent);
+        }
+
+        /* ===== الإحصائيات ===== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 1.25rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-light);
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+        }
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--accent);
+        }
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: var(--bg-alt);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            margin-bottom: 0.75rem;
+        }
+        .stat-label {
+            color: var(--text-light);
+            font-size: 0.85rem;
+        }
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+        .stat-sub {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+        .stat-card.primary .stat-icon {
+            color: var(--primary);
+            background: rgba(26, 77, 58, 0.1);
+        }
+        .stat-card.primary .stat-value {
+            color: var(--primary);
+        }
+        .stat-card.success .stat-icon {
+            color: var(--success);
+            background: rgba(39, 174, 96, 0.1);
+        }
+        .stat-card.success .stat-value {
+            color: var(--success);
+        }
+        .stat-card.warning .stat-icon {
+            color: var(--warning);
+            background: rgba(214, 137, 16, 0.1);
+        }
+        .stat-card.warning .stat-value {
+            color: var(--warning);
+        }
+        .stat-card.danger .stat-icon {
+            color: var(--danger);
+            background: rgba(192, 57, 43, 0.1);
+        }
+        .stat-card.danger .stat-value {
+            color: var(--danger);
+        }
+        .stat-card.info .stat-icon {
+            color: var(--info);
+            background: rgba(41, 128, 185, 0.1);
+        }
+        .stat-card.info .stat-value {
+            color: var(--info);
+        }
+        .stat-card.accent .stat-icon {
+            color: var(--accent-dark);
+            background: rgba(201, 169, 97, 0.15);
+        }
+        .stat-card.accent .stat-value {
+            color: var(--accent-dark);
+        }
+
+        /* ===== النماذج ===== */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        .form-label {
+            display: block;
+            margin-bottom: 0.4rem;
+            font-weight: 600;
+            font-size: 0.88rem;
+        }
+        .form-label .required {
+            color: var(--danger);
+        }
+        .form-control {
+            width: 100%;
+            padding: 0.65rem 0.85rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-size: 0.95rem;
+            background: white;
+            transition: var(--transition);
+        }
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26, 77, 58, 0.12);
+        }
+        .form-control:disabled {
+            background: var(--bg-alt);
+            color: var(--text-muted);
+            cursor: not-allowed;
+        }
+        .form-actions {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: flex-end;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-light);
+        }
+        .radio-group {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .radio-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+            flex: 1;
+            min-width: 120px;
+        }
+        .radio-item:hover {
+            background: var(--bg-alt);
+        }
+        .radio-item.selected {
+            border-color: var(--primary);
+            background: rgba(26, 77, 58, 0.05);
+        }
+        .radio-item input {
+            accent-color: var(--primary);
+        }
+
+        /* ===== الجداول ===== */
+        .table-container {
+            overflow-x: auto;
+            border-radius: var(--radius);
+            border: 1px solid var(--border-light);
+            background: white;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+        thead {
+            background: var(--primary);
+            color: white;
+        }
+        th {
+            padding: 0.9rem 1rem;
+            text-align: right;
+            font-weight: 600;
+            font-size: 0.85rem;
+            white-space: nowrap;
+        }
+        th i {
+            margin-left: 0.3rem;
+            opacity: 0.8;
+        }
+        td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border-light);
+            font-size: 0.9rem;
+        }
+        tbody tr:hover {
+            background: var(--bg-alt);
+        }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.25rem 0.7rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .badge-success {
+            background: rgba(39, 174, 96, 0.15);
+            color: var(--success);
+        }
+        .badge-warning {
+            background: rgba(214, 137, 16, 0.15);
+            color: var(--warning);
+        }
+        .badge-danger {
+            background: rgba(192, 57, 43, 0.15);
+            color: var(--danger);
+        }
+        .badge-info {
+            background: rgba(41, 128, 185, 0.15);
+            color: var(--info);
+        }
+        .badge-accent {
+            background: rgba(201, 169, 97, 0.2);
+            color: var(--accent-dark);
+        }
+        .hours-badge {
+            display: inline-block;
+            padding: 0.15rem 0.5rem;
+            background: rgba(41, 128, 185, 0.1);
+            color: var(--info);
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+        .currency {
+            color: var(--accent-dark);
+            font-weight: 600;
+        }
+        .table-actions {
+            display: flex;
+            gap: 0.3rem;
+        }
+        .toolbar {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 220px;
+        }
+        .search-box i {
+            position: absolute;
+            right: 0.85rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+        .search-box input {
+            padding-right: 2.5rem;
+        }
+        .filter-select {
+            padding: 0.6rem 0.85rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-size: 0.9rem;
+            background: white;
+            cursor: pointer;
+            min-width: 140px;
+        }
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--text-muted);
+        }
+        .empty-state i {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+        .empty-state h3 {
+            color: var(--text-light);
+            font-size: 1.1rem;
+        }
+
+        /* ===== النوافذ المنبثقة ===== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+            padding: 1rem;
+        }
+        .modal-overlay.active {
+            display: flex;
+            animation: fadeIn 0.2s ease;
+        }
+        .modal {
+            background: white;
+            border-radius: var(--radius);
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+            animation: slideUp 0.3s ease;
+        }
+        .modal-lg {
+            max-width: 800px;
+        }
+        .modal-sm {
+            max-width: 400px;
+        }
+        @keyframes slideUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        .modal-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+            color: white;
+            border-radius: var(--radius) var(--radius) 0 0;
+        }
+        .modal-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.3rem;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+        .modal-close:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        .modal-body {
+            padding: 1.5rem;
+        }
+        .modal-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--border-light);
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.5rem;
+            background: var(--bg-alt);
+            border-radius: 0 0 var(--radius) var(--radius);
+        }
+
+        /* ===== الإشعارات ===== */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .toast {
+            background: white;
+            padding: 1rem 1.25rem;
+            border-radius: var(--radius-sm);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            min-width: 280px;
+            border-right: 4px solid var(--success);
+            animation: slideInLeft 0.3s ease;
+        }
+        .toast.error {
+            border-right-color: var(--danger);
+        }
+        .toast.warning {
+            border-right-color: var(--warning);
+        }
+        .toast i {
+            font-size: 1.25rem;
+        }
+        .toast.success i {
+            color: var(--success);
+        }
+        .toast.error i {
+            color: var(--danger);
+        }
+        .toast.warning i {
+            color: var(--warning);
+        }
+        @keyframes slideInLeft {
+            from {
+                transform: translateX(-120%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        /* ===== منطقة الطباعة (مخفية في الشاشة، ظاهرة في الطباعة) ===== */
+        .print-area {
+            display: none;
+            background: white;
+        }
+
+        /* ===== الإعدادات ===== */
+        .settings-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        .settings-card {
+            background: white;
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-light);
+        }
+        .settings-card h3 {
+            color: var(--primary);
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .settings-card h3 i {
+            color: var(--accent);
+        }
+        .settings-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border-light);
+        }
+        .settings-item:last-child {
+            border-bottom: none;
+        }
+        .settings-item-label {
+            font-size: 0.9rem;
+            color: var(--text);
+        }
+        .info-banner {
+            background: linear-gradient(135deg, rgba(26, 77, 58, 0.05), rgba(201, 169, 97, 0.05));
+            border: 1px solid var(--border);
+            border-right: 4px solid var(--accent);
+            border-radius: var(--radius-sm);
+            padding: 1rem 1.25rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+        .info-banner i {
+            color: var(--accent-dark);
+            font-size: 1.1rem;
+            margin-top: 0.15rem;
+        }
+        .info-banner-content {
+            flex: 1;
+        }
+        .info-banner-content strong {
+            color: var(--primary);
+            display: block;
+        }
+        .info-banner-content p {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin: 0;
+        }
+
+        /* ===== أدوات مساعدة ===== */
+        .text-center {
+            text-align: center;
+        }
+        .d-flex {
+            display: flex;
+        }
+        .gap-1 {
+            gap: 0.5rem;
+        }
+        .gap-2 {
+            gap: 1rem;
+        }
+        .flex-wrap {
+            flex-wrap: wrap;
+        }
+        .fw-bold {
+            font-weight: 700;
+        }
+        .text-muted {
+            color: var(--text-muted);
+        }
+        .text-primary {
+            color: var(--primary);
+        }
+        .text-danger {
+            color: var(--danger);
+        }
+        .mb-2 {
+            margin-bottom: 1rem;
+        }
+
+        /* ===== تجاوب ===== */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+                padding: 1rem;
+            }
+            .header-meta {
+                text-align: center;
+            }
+            .nav-tabs-container {
+                padding: 0 0.5rem;
+            }
+            .nav-tab {
+                padding: 0.75rem 0.85rem;
+                font-size: 0.82rem;
+            }
+            .nav-tab span {
+                display: none;
+            }
+            .main {
+                padding: 1rem;
+            }
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            .stat-card {
+                padding: 1rem;
+            }
+            .stat-value {
+                font-size: 1.4rem;
+            }
+            .page-title {
+                font-size: 1.3rem;
+            }
+            .card {
+                padding: 1rem;
+            }
+            .modal {
+                max-width: 95%;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            .toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .search-box {
+                min-width: 100%;
+            }
+        }
+
+        /* ===== طباعة ===== */
+        @media print {
+            @page {
+                size: A4;
+                margin: 1.5cm;
+            }
+
+            body * {
+                visibility: hidden;
+            }
+            body {
+                background: white;
+            }
+
+            .print-area,
+            .print-area * {
+                visibility: visible;
+            }
+            .print-area {
+                display: block !important;
+                position: absolute;
+                top: 0;
+                right: 0;
+                width: 100%;
+                padding: 0;
+                margin: 0;
+                background: white;
+                z-index: 9999;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .print-header {
+                display: block;
+                text-align: center;
+                margin-bottom: 1.5rem;
+                padding-bottom: 1rem;
+                border-bottom: 3px double #1a4d3a;
+            }
+            .print-header .print-logo {
+                width: 90px;
+                height: 90px;
+                margin: 0 auto 0.5rem;
+                display: block;
+            }
+            .print-header h2 {
+                color: #1a4d3a;
+                font-size: 1.3rem;
+                margin-bottom: 0.3rem;
+            }
+            .print-header p {
+                font-size: 0.85rem;
+                color: #6b6b6b;
+                margin: 0.15rem 0;
+            }
+            .print-header h3 {
+                margin-top: 0.5rem;
+                color: #c9a961;
+            }
+
+            .print-footer {
+                margin-top: 2rem;
+                padding-top: 1rem;
+                border-top: 2px solid #e0dccd;
+                display: flex;
+                justify-content: space-around;
+                page-break-inside: avoid;
+            }
+            .print-signature {
+                text-align: center;
+            }
+            .print-signature p {
+                font-weight: 700;
+                margin-bottom: 3rem;
+                color: #1a1a1a;
+            }
+            .print-signature .line {
+                border-top: 1px solid #1a1a1a;
+                width: 180px;
+                margin: 0 auto;
+                padding-top: 0.3rem;
+                font-size: 0.85rem;
+            }
+
+            .print-info-box {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 0.5rem;
+                margin-bottom: 1rem;
+                padding: 0.75rem;
+                background: #f5f3ee;
+                border-radius: 6px;
+                font-size: 0.85rem;
+            }
+            .print-info-box div {
+                display: flex;
+                gap: 0.4rem;
+            }
+            .print-info-box strong {
+                color: #1a4d3a;
+            }
+
+            .print-table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-bottom: 1rem;
+            }
+            .print-table th,
+            .print-table td {
+                border: 1px solid #ccc;
+                padding: 8px;
+                text-align: center;
+            }
+            .print-table th {
+                background: #1a4d3a !important;
+                color: white !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            .print-table tbody tr:nth-child(even) {
+                background: #fafaf8;
+            }
+        }
+
+        /* ===== PWA / واجهة الهاتف المستقلة ===== */
+        :root { --safe-bottom: env(safe-area-inset-bottom, 0px); }
+        body { overscroll-behavior-y: contain; }
+        .mobile-home-hero, .mobile-status-card, .mobile-quick-area, .mobile-bottom-nav { display:none; }
+        .install-app-btn { border-color: var(--accent); color: var(--accent-dark); }
+
+        @media (max-width: 768px) {
+            body { background: #f7f5f0; padding-bottom: calc(76px + var(--safe-bottom)); }
+            .header, .nav-tabs { display:none !important; }
+            .mobile-home-hero {
+                display:block; position:relative; min-height:286px; overflow:hidden;
+                color:#fff; background:linear-gradient(150deg,#092f23 0%,#16553f 48%,#2b6c50 100%);
+                border-radius:0 0 30px 30px; box-shadow:0 12px 30px rgba(13,51,38,.18);
+            }
+            .hero-pattern {
+                position:absolute; inset:0; opacity:.18; pointer-events:none;
+                background:
+                    radial-gradient(circle at 78% 20%, rgba(255,255,255,.22) 0 2px, transparent 3px),
+                    radial-gradient(circle at 16% 80%, rgba(201,169,97,.25) 0 1px, transparent 2px),
+                    linear-gradient(135deg, transparent 42%, rgba(255,255,255,.06) 43%, transparent 44%),
+                    linear-gradient(45deg, transparent 48%, rgba(201,169,97,.07) 49%, transparent 50%);
+                background-size:36px 36px,46px 46px,110px 110px,140px 140px;
+            }
+            .mobile-hero-top { position:relative; z-index:2; display:flex; justify-content:space-between; align-items:center; padding:18px 18px 0; }
+            .hero-icon-btn {
+                width:44px;height:44px;border:1px solid rgba(255,255,255,.16);border-radius:15px;
+                background:rgba(255,255,255,.10);color:#fff;backdrop-filter:blur(12px);font-size:1rem;
+            }
+            .hero-brand { font-size:.84rem;font-weight:800;opacity:.9;display:flex;gap:7px;align-items:center; }
+            .hero-dot { width:8px;height:8px;border-radius:50%;background:#d8bd76;box-shadow:0 0 0 5px rgba(216,189,118,.12); }
+            .mobile-hero-content { position:relative;z-index:2;text-align:center;padding:32px 20px 28px; }
+            .hero-kicker { color:#d9c17e;font-size:.78rem;font-weight:700;margin-bottom:6px; }
+            .mobile-hero-content h1 { font-size:2rem;line-height:1.25;margin:0 0 8px;font-weight:900;color:#fff; }
+            .mobile-hero-content p { font-size:.88rem;line-height:1.6;margin:0 auto;color:rgba(255,255,255,.86);max-width:340px; }
+            .hero-date-pill {
+                display:inline-flex;align-items:center;gap:12px;margin-top:17px;padding:9px 15px;border-radius:999px;
+                background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(10px);font-size:.75rem;
+            }
+            .hero-date-pill i { color:#dfc98e;margin-left:4px; }
+            .hero-divider { width:1px;height:18px;background:rgba(255,255,255,.25); }
+            .mobile-status-card {
+                display:flex;align-items:center;gap:12px;margin:-22px 16px 0;position:relative;z-index:4;
+                background:#fff;border:1px solid #ece8df;border-radius:22px;padding:14px 16px;
+                box-shadow:0 12px 28px rgba(32,41,35,.10);
+            }
+            .status-icon { width:44px;height:44px;border-radius:15px;background:#eef5f0;color:#1b5b43;display:grid;place-items:center;font-size:1.05rem; }
+            .status-copy { flex:1;min-width:0;display:flex;flex-direction:column;gap:1px; }
+            .status-copy strong { font-size:.92rem;color:#202521; }
+            .status-copy span { font-size:.73rem;color:#969a96;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+            .status-badge { font-size:.68rem;color:#24734f;background:#eff8f2;border-radius:999px;padding:7px 9px;white-space:nowrap; }
+            .status-badge i { font-size:.45rem;vertical-align:middle;margin-left:3px; }
+            .mobile-quick-area { display:block;padding:25px 16px 8px; }
+            .mobile-section-heading { display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:12px; }
+            .mobile-section-heading h2 { margin:0;color:#1d2521;font-size:1.16rem;font-weight:900; }
+            .mobile-section-heading p { margin:2px 0 0;color:#969b97;font-size:.73rem; }
+            .mini-link { border:0;background:none;color:#246448;font:700 .73rem inherit;padding:5px; }
+            .mini-link i { font-size:.65rem;margin-right:3px; }
+            .mobile-quick-grid { display:grid;grid-template-columns:repeat(2,1fr);gap:11px; }
+            .mobile-quick-card {
+                min-height:112px;border:1px solid #ebe7df;border-radius:20px;background:#fff;padding:15px;
+                text-align:right;box-shadow:0 5px 18px rgba(31,38,34,.055);position:relative;overflow:hidden;
+                display:flex;flex-direction:column;align-items:flex-start;justify-content:center;font-family:inherit;
+            }
+            .mobile-quick-card::after { content:'';position:absolute;right:0;top:0;width:4px;height:100%;background:#1f6148;opacity:.9; }
+            .mobile-quick-card.quick-gold::after { background:#c4a252; }
+            .mobile-quick-card.quick-red::after { background:#c35a4c; }
+            .mobile-quick-card.quick-blue::after { background:#477ba0; }
+            .quick-icon { width:38px;height:38px;border-radius:13px;display:grid;place-items:center;margin-bottom:9px;font-size:.95rem;background:#edf5f0;color:#28674e; }
+            .quick-gold .quick-icon { background:#fbf7ed;color:#a88a47; }
+            .quick-red .quick-icon { background:#fcf1ef;color:#b44d40; }
+            .quick-blue .quick-icon { background:#eef5f9;color:#477ba0; }
+            .mobile-quick-card strong { font-size:.88rem;color:#242824; }
+            .mobile-quick-card small { font-size:.68rem;color:#a0a29e;margin-top:2px; }
+            .mobile-bottom-nav {
+                position:fixed;display:flex;left:0;right:0;bottom:0;z-index:1001;
+                min-height:68px;padding:8px 7px calc(8px + var(--safe-bottom));background:rgba(255,255,255,.96);
+                border-top:1px solid #ebe7df;box-shadow:0 -8px 25px rgba(25,33,29,.08);backdrop-filter:blur(18px);
+                justify-content:space-around;
+            }
+            .mobile-nav-item { flex:1;border:0;background:transparent;color:#9b9d99;font:600 .62rem inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:15px; }
+            .mobile-nav-item i { font-size:1.05rem; }
+            .mobile-nav-item.active { color:#1d684c;background:#eff7f2; }
+            .main { padding:16px; }
+            .main .page-header { margin-bottom:1rem; }
+            .main .page-title { font-size:1.25rem; }
+            .stats-grid { grid-template-columns:repeat(2,1fr);gap:9px;margin-bottom:1rem; }
+            .stat-card { border-radius:18px;padding:12px;min-height:112px; }
+            .stat-icon { width:38px;height:38px;border-radius:12px;font-size:1rem;margin-bottom:7px; }
+            .stat-label { font-size:.68rem; }
+            .stat-value { font-size:1.25rem; }
+            .stat-sub { font-size:.63rem; }
+            .card { border-radius:18px;padding:13px;margin-bottom:12px; }
+            .table-container { border-radius:15px; }
+            table { min-width:760px; }
+            .toolbar { gap:7px; }
+            .search-box { min-width:100%; }
+            .btn { min-height:42px; }
+            .modal { max-width:96%;border-radius:20px; }
+            .modal-body { padding:14px; }
+            .modal-footer { padding:10px 14px; }
+            .settings-section { grid-template-columns:1fr;gap:10px; }
+            .settings-card { border-radius:18px;padding:14px; }
+            .print-area { width:100%; }
+        }
+        @media (max-width: 390px) {
+            .mobile-hero-content h1 { font-size:1.72rem; }
+            .mobile-hero-content { padding-top:26px; }
+            .mobile-quick-card { min-height:106px;padding:13px; }
+            .mobile-quick-grid { gap:8px; }
+        }
+        @media (min-width: 769px) {
+            .pwa-settings-card { border:1px solid rgba(26,77,58,.18); }
+        }
+        /* حالة الاتصال */
+        .network-offline { color:#a94a40 !important;background:#fff1ef !important; }
+
+    </style>
+</head>
+<body>
+
+    <!-- ===== الترويسة ===== -->
+    <header class="header no-print">
+        <div class="header-content">
+            <div class="logo" id="logoContainer" title="الشعار">
+                <img src="https://z-cdn-media.chatglm.cn/files/1b221835-ba1a-4cad-9e8c-54d9d5819734.png?auth_key=1886009435-f3f04f64120f489d988ac1cc7781af1e-0-175e3a4d023e54badc253d499faa24c5" alt="شعار الثانوية">
+            </div>
+            <div class="header-info">
+                <h1>ثانوية السيدة عائشة رضي الله عنها الشرعية للبنات</h1>
+                <p class="subtitle">
+                    <span><i class="fas fa-user-tie"></i> المديرة: رحيمة العزالدين</span>
+                    <span><i class="fas fa-user-edit"></i> أمينة السر: عائشة العثمان</span>
+                </p>
+            </div>
+            <div class="header-meta">
+                <div><i class="fas fa-calendar-day"></i> <span id="currentDate">--</span></div>
+                <div><i class="fas fa-calendar-alt"></i> شهر: <span id="currentMonth">--</span></div>
+                <div><i class="fas fa-graduation-cap"></i> السنة: <span id="currentYear">--</span></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===== شريط التبويبات ===== -->
+    <nav class="nav-tabs no-print">
+        <div class="nav-tabs-container">
+            <button class="nav-tab active" data-page="dashboard"><i class="fas fa-home"></i> <span>لوحة التحكم</span></button>
+            <button class="nav-tab" data-page="teachers"><i class="fas fa-chalkboard-teacher"></i> <span>المدرسات</span></button>
+            <button class="nav-tab" data-page="attendance"><i class="fas fa-clipboard-check"></i> <span>الدوام الأسبوعي</span></button>
+            <button class="nav-tab" data-page="absence"><i class="fas fa-user-times"></i> <span>الغياب الأسبوعي</span></button>
+            <button class="nav-tab" data-page="salaries"><i class="fas fa-calculator"></i> <span>الساعات والمستحقات</span></button>
+            <button class="nav-tab" data-page="reports"><i class="fas fa-file-alt"></i> <span>التقارير</span></button>
+            <button class="nav-tab" data-page="settings"><i class="fas fa-cog"></i> <span>الإعدادات</span></button>
+        </div>
+    </nav>
+
+
+    <!-- ===== واجهة الهاتف الاحترافية المستوحاة من المرجع البصري ===== -->
+    <section class="mobile-home-hero no-print" aria-label="واجهة الهاتف">
+        <div class="hero-pattern"></div>
+        <div class="mobile-hero-top">
+            <button class="hero-icon-btn" onclick="showPage('settings')" aria-label="الإعدادات"><i class="fas fa-cog"></i></button>
+            <div class="hero-brand"><span class="hero-dot"></span><span>نظام الساعات</span></div>
+            <button class="hero-icon-btn" onclick="installPWA()" aria-label="تثبيت التطبيق"><i class="fas fa-download"></i></button>
+        </div>
+        <div class="mobile-hero-content">
+            <div class="hero-kicker">إدارة مدرسات الثانوية</div>
+            <h1>نظام إدارة الساعات</h1>
+            <p>ثانوية السيدة عائشة رضي الله عنها الشرعية للبنات</p>
+            <div class="hero-date-pill">
+                <span><i class="fas fa-calendar-day"></i> <b id="mobileHeroDate">--</b></span>
+                <span class="hero-divider"></span>
+                <span><i class="fas fa-graduation-cap"></i> <b id="mobileHeroYear">--</b></span>
+            </div>
+        </div>
+    </section>
+
+    <section class="mobile-status-card no-print">
+        <div class="status-icon"><i class="fas fa-clock"></i></div>
+        <div class="status-copy">
+            <strong>الحالة الحالية</strong>
+            <span id="mobileStatusText">جاهز لإدارة الساعات</span>
+        </div>
+        <span class="status-badge" id="networkStatus"><i class="fas fa-circle"></i> متصل</span>
+    </section>
+
+    <section class="mobile-quick-area no-print">
+        <div class="mobile-section-heading">
+            <div><h2>الوصول السريع</h2><p>أهم أدوات العمل اليومي</p></div>
+            <button class="mini-link" onclick="showPage('reports')">كل التقارير <i class="fas fa-arrow-left"></i></button>
+        </div>
+        <div class="mobile-quick-grid">
+            <button class="mobile-quick-card quick-green" onclick="showPage('teachers')"><span class="quick-icon"><i class="fas fa-chalkboard-teacher"></i></span><strong>المدرسات</strong><small>إدارة البيانات</small></button>
+            <button class="mobile-quick-card quick-gold" onclick="openAttendanceModal()"><span class="quick-icon"><i class="fas fa-clipboard-check"></i></span><strong>تسجيل دوام</strong><small>ساعات أسبوعية</small></button>
+            <button class="mobile-quick-card quick-red" onclick="openAbsenceModal()"><span class="quick-icon"><i class="fas fa-user-times"></i></span><strong>تسجيل غياب</strong><small>خصم تلقائي</small></button>
+            <button class="mobile-quick-card quick-blue" onclick="showPage('salaries')"><span class="quick-icon"><i class="fas fa-calculator"></i></span><strong>المستحقات</strong><small>حساب تلقائي</small></button>
+            <button class="mobile-quick-card quick-green" onclick="showPage('reports')"><span class="quick-icon"><i class="fas fa-file-alt"></i></span><strong>التقارير</strong><small>طباعة احترافية</small></button>
+            <button class="mobile-quick-card quick-gold" onclick="exportData()"><span class="quick-icon"><i class="fas fa-database"></i></span><strong>نسخة احتياطية</strong><small>حفظ آمن</small></button>
+        </div>
+    </section>
+
+    <nav class="mobile-bottom-nav no-print" aria-label="التنقل الرئيسي">
+        <button class="mobile-nav-item active" data-mobile-page="dashboard" onclick="showPage('dashboard')"><i class="fas fa-home"></i><span>الرئيسية</span></button>
+        <button class="mobile-nav-item" data-mobile-page="teachers" onclick="showPage('teachers')"><i class="fas fa-users"></i><span>المدرسات</span></button>
+        <button class="mobile-nav-item" data-mobile-page="attendance" onclick="showPage('attendance')"><i class="fas fa-calendar-check"></i><span>الدوام</span></button>
+        <button class="mobile-nav-item" data-mobile-page="salaries" onclick="showPage('salaries')"><i class="fas fa-wallet"></i><span>المستحقات</span></button>
+        <button class="mobile-nav-item" data-mobile-page="settings" onclick="showPage('settings')"><i class="fas fa-cog"></i><span>الإعدادات</span></button>
+    </nav>
+
+    <!-- ===== المحتوى الرئيسي ===== -->
+    <main class="main">
+
+        <!-- لوحة التحكم -->
+        <section id="page-dashboard" class="page active">
+            <div class="page-header">
+                <div>
+                    <h2 class="page-title"><i class="fas fa-home"></i> لوحة التحكم</h2>
+                    <p class="page-subtitle">نظرة عامة على نظام إدارة ساعات المدرسات</p>
+                </div>
+                <button class="btn btn-primary" onclick="showPage('teachers')"><i class="fas fa-plus"></i> إضافة مدرسة</button>
+            </div>
+            <div class="info-banner">
+                <i class="fas fa-info-circle"></i>
+                <div class="info-banner-content">
+                    <strong>مرحباً بكِ في نظام إدارة ساعات المدرسات</strong>
+                    <p>النظام مخصص لاستخدام أمينة السر فقط. يتم إدخال الساعات والغياب أسبوعياً. جميع البيانات محفوظة محلياً على جهازك. يُنصح بأخذ نسخة احتياطية بشكل دوري من قسم الإعدادات.</p>
+                </div>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card primary"><div class="stat-icon"><i class="fas fa-users"></i></div><div class="stat-label">إجمالي المدرسات</div><div class="stat-value" id="statTotalTeachers">0</div></div>
+                <div class="stat-card success"><div class="stat-icon"><i class="fas fa-user-check"></i></div><div class="stat-label">داخل الملاك</div><div class="stat-value" id="statInsideTeachers">0</div></div>
+                <div class="stat-card warning"><div class="stat-icon"><i class="fas fa-user-clock"></i></div><div class="stat-label">خارج الملاك</div><div class="stat-value" id="statOutsideTeachers">0</div></div>
+                <div class="stat-card info"><div class="stat-icon"><i class="fas fa-clock"></i></div><div class="stat-label">إجمالي ساعات التدريس</div><div class="stat-value" id="statTotalHours">0</div></div>
+                <div class="stat-card danger"><div class="stat-icon"><i class="fas fa-user-times"></i></div><div class="stat-label">إجمالي ساعات الغياب</div><div class="stat-value" id="statTotalAbsence">0</div></div>
+                <div class="stat-card primary"><div class="stat-icon"><i class="fas fa-hourglass-half"></i></div><div class="stat-label">صافي الساعات</div><div class="stat-value" id="statNetHours">0</div></div>
+                <div class="stat-card accent"><div class="stat-icon"><i class="fas fa-money-bill-wave"></i></div><div class="stat-label">إجمالي المستحقات</div><div class="stat-value" id="statTotalSalaries">0</div><div class="stat-sub">ليرة سورية</div></div>
+            </div>
+            <div class="card">
+                <div class="card-header"><h3 class="card-title"><i class="fas fa-bolt"></i> إجراءات سريعة</h3></div>
+                <div class="d-flex gap-1 flex-wrap">
+                    <button class="btn btn-primary" onclick="showPage('teachers')"><i class="fas fa-chalkboard-teacher"></i> إدارة المدرسات</button>
+                    <button class="btn btn-success" onclick="showPage('attendance')"><i class="fas fa-clipboard-check"></i> تسجيل دوام</button>
+                    <button class="btn btn-danger" onclick="showPage('absence')"><i class="fas fa-user-times"></i> تسجيل غياب</button>
+                    <button class="btn btn-accent" onclick="showPage('salaries')"><i class="fas fa-calculator"></i> المستحقات</button>
+                    <button class="btn btn-outline" onclick="showPage('reports')"><i class="fas fa-file-alt"></i> التقارير</button>
+                    <button class="btn btn-secondary" onclick="showPage('settings')"><i class="fas fa-database"></i> النسخ الاحتياطي</button><button class="btn btn-outline install-app-btn" id="desktopInstallBtn" onclick="installPWA()" style="display:none;"><i class="fas fa-mobile-alt"></i> تثبيت التطبيق</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- المدرسات -->
+        <section id="page-teachers" class="page">
+            <div class="page-header">
+                <div><h2 class="page-title"><i class="fas fa-chalkboard-teacher"></i> إدارة المدرسات</h2><p class="page-subtitle">إضافة وتعديل وحذف بيانات المدرسات</p></div>
+                <button class="btn btn-primary" onclick="openTeacherModal()"><i class="fas fa-plus"></i> إضافة مدرسة</button>
+            </div>
+            <div class="card">
+                <div class="toolbar">
+                    <div class="search-box"><i class="fas fa-search"></i><input type="text" class="form-control" id="teacherSearch" placeholder="البحث بالاسم أو المادة..." oninput="renderTeachersTable()"></div>
+                    <select class="filter-select" id="teacherTypeFilter" onchange="renderTeachersTable()"><option value="">كل الأنواع</option><option value="inside">داخل الملاك</option><option value="outside">خارج الملاك</option></select>
+                    <select class="filter-select" id="teacherSortBy" onchange="renderTeachersTable()"><option value="serial">ترتيب: الرقم التسلسلي</option><option value="name">ترتيب: الاسم</option><option value="subject">ترتيب: المادة</option></select>
+                </div>
+                <div class="table-container">
+                    <table><thead><tr><th>#</th><th>الاسم الثلاثي</th><th>المادة</th><th>نوع التعيين</th><th>أجر الساعة</th><th>الهاتف</th><th>تاريخ المباشرة</th><th>إجراءات</th></tr></thead><tbody id="teachersTableBody"></tbody></table>
+                </div>
+                <div id="teachersEmptyState" class="empty-state" style="display:none;"><i class="fas fa-chalkboard-teacher"></i><h3>لا توجد مدرسات مسجلات</h3><p>ابدأ بإضافة مدرسة جديدة بالضغط على زر "إضافة مدرسة"</p></div>
+            </div>
+        </section>
+
+        <!-- الدوام -->
+        <section id="page-attendance" class="page">
+            <div class="page-header">
+                <div><h2 class="page-title"><i class="fas fa-clipboard-check"></i> تسجيل الدوام الأسبوعي</h2><p class="page-subtitle">إدخال ساعات التدريس أسبوعياً لكل مدرسة</p></div>
+                <button class="btn btn-success" onclick="openAttendanceModal()"><i class="fas fa-plus"></i> تسجيل دوام</button>
+            </div>
+            <div class="card">
+                <div class="toolbar">
+                    <div class="search-box"><i class="fas fa-search"></i><input type="text" class="form-control" id="attendanceSearch" placeholder="البحث باسم المدرسة..." oninput="renderAttendanceTable()"></div>
+                    <select class="filter-select" id="attendanceMonthFilter" onchange="renderAttendanceTable()"><option value="">كل الأشهر</option></select>
+                </div>
+                <div class="table-container">
+                    <table><thead><tr><th>#</th><th>الشهر</th><th>الأسبوع</th><th>اسم المدرسة</th><th>المادة</th><th>عدد الساعات</th><th>ملاحظات</th><th>إجراءات</th></tr></thead><tbody id="attendanceTableBody"></tbody></table>
+                </div>
+                <div id="attendanceEmptyState" class="empty-state" style="display:none;"><i class="fas fa-clipboard-check"></i><h3>لا توجد سجلات دوام</h3><p>ابدأ بتسجيل دوام أسبوعي جديد</p></div>
+            </div>
+        </section>
+
+        <!-- الغياب -->
+        <section id="page-absence" class="page">
+            <div class="page-header">
+                <div><h2 class="page-title"><i class="fas fa-user-times"></i> تسجيل الغياب الأسبوعي</h2><p class="page-subtitle">إدخال ساعات الغياب أسبوعياً (يتم خصمها تلقائياً من المستحقات)</p></div>
+                <button class="btn btn-danger" onclick="openAbsenceModal()"><i class="fas fa-plus"></i> تسجيل غياب</button>
+            </div>
+            <div class="card">
+                <div class="toolbar">
+                    <div class="search-box"><i class="fas fa-search"></i><input type="text" class="form-control" id="absenceSearch" placeholder="البحث باسم المدرسة..." oninput="renderAbsenceTable()"></div>
+                    <select class="filter-select" id="absenceMonthFilter" onchange="renderAbsenceTable()"><option value="">كل الأشهر</option></select>
+                </div>
+                <div class="table-container">
+                    <table><thead><tr><th>#</th><th>الشهر</th><th>الأسبوع</th><th>اسم المدرسة</th><th>ساعات الغياب</th><th>سبب الغياب</th><th>ملاحظات</th><th>إجراءات</th></tr></thead><tbody id="absenceTableBody"></tbody></table>
+                </div>
+                <div id="absenceEmptyState" class="empty-state" style="display:none;"><i class="fas fa-user-times"></i><h3>لا توجد سجلات غياب</h3><p>لا توجد سجلات غياب مسجلة حالياً</p></div>
+            </div>
+        </section>
+
+        <!-- الساعات والمستحقات -->
+        <section id="page-salaries" class="page">
+            <div class="page-header">
+                <div><h2 class="page-title"><i class="fas fa-calculator"></i> احتساب الساعات والمستحقات</h2><p class="page-subtitle">احتساب الساعات والمستحقات المالية تلقائياً</p></div>
+                <div class="d-flex gap-1">
+                    <select class="filter-select" id="salaryMonthFilter" onchange="renderSalariesTable()"><option value="">كل الأشهر</option></select>
+                    <select class="filter-select" id="salaryTypeFilter" onchange="renderSalariesTable()"><option value="">كل الأنواع</option><option value="inside">داخل الملاك</option><option value="outside">خارج الملاك</option></select>
+                    <button class="btn btn-accent" onclick="exportSalariesToExcel()"><i class="fas fa-file-excel"></i> تصدير Excel</button>
+                </div>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card info"><div class="stat-icon"><i class="fas fa-clock"></i></div><div class="stat-label">إجمالي ساعات التدريس</div><div class="stat-value" id="salaryStatTotal">0</div></div>
+                <div class="stat-card danger"><div class="stat-icon"><i class="fas fa-user-times"></i></div><div class="stat-label">إجمالي ساعات الغياب</div><div class="stat-value" id="salaryStatAbsence">0</div></div>
+                <div class="stat-card primary"><div class="stat-icon"><i class="fas fa-hourglass-half"></i></div><div class="stat-label">صافي الساعات</div><div class="stat-value" id="salaryStatNet">0</div></div>
+                <div class="stat-card accent"><div class="stat-icon"><i class="fas fa-money-bill-wave"></i></div><div class="stat-label">إجمالي المستحقات</div><div class="stat-value" id="salaryStatTotalAmount">0</div><div class="stat-sub">ليرة سورية</div></div>
+            </div>
+            <div class="card">
+                <div class="table-container">
+                    <table><thead><tr><th>#</th><th>الاسم الثلاثي</th><th>المادة</th><th>نوع التعيين</th><th>ساعات التدريس</th><th>ساعات الغياب</th><th>صافي الساعات</th><th>أجر الساعة</th><th>المستحقات</th><th>إجراءات</th></tr></thead><tbody id="salariesTableBody"></tbody></table>
+                </div>
+                <div id="salariesEmptyState" class="empty-state" style="display:none;"><i class="fas fa-calculator"></i><h3>لا توجد بيانات</h3><p>أضيفي مدرسات وسجلي دوامهن لعرض المستحقات</p></div>
+            </div>
+        </section>
+
+        <!-- التقارير -->
+        <section id="page-reports" class="page">
+            <div class="page-header"><div><h2 class="page-title"><i class="fas fa-file-alt"></i> التقارير</h2><p class="page-subtitle">تقارير احترافية قابلة للطباعة والتصدير</p></div></div>
+            <div class="settings-section">
+                <div class="settings-card">
+                    <h3><i class="fas fa-user"></i> تقارير المدرسات</h3>
+                    <div class="settings-item"><span class="settings-item-label">تقرير مدرسة واحدة</span><button class="btn btn-sm btn-primary" onclick="openReportModal('single')"><i class="fas fa-eye"></i> عرض</button></div>
+                    <div class="settings-item"><span class="settings-item-label">تقرير جميع المدرسات</span><button class="btn btn-sm btn-primary" onclick="generateReport('all')"><i class="fas fa-eye"></i> عرض</button></div>
+                    <div class="settings-item"><span class="settings-item-label">تقرير المدرسات داخل الملاك</span><button class="btn btn-sm btn-success" onclick="generateReport('inside')"><i class="fas fa-eye"></i> عرض</button></div>
+                    <div class="settings-item"><span class="settings-item-label">تقرير المدرسات خارج الملاك</span><button class="btn btn-sm btn-warning" onclick="generateReport('outside')"><i class="fas fa-eye"></i> عرض</button></div>
+                </div>
+                <div class="settings-card">
+                    <h3><i class="fas fa-chart-bar"></i> تقارير الدوام والغياب</h3>
+                    <div class="settings-item"><span class="settings-item-label">تقرير الغياب</span><button class="btn btn-sm btn-danger" onclick="generateReport('absence')"><i class="fas fa-eye"></i> عرض</button></div>
+                    <div class="settings-item"><span class="settings-item-label">تقرير الساعات الشهرية</span><button class="btn btn-sm btn-info" onclick="openReportModal('monthly')"><i class="fas fa-eye"></i> عرض</button></div>
+                    <div class="settings-item"><span class="settings-item-label">تقرير المستحقات المالية</span><button class="btn btn-sm btn-accent" onclick="generateReport('salaries')"><i class="fas fa-eye"></i> عرض</button></div>
+                    <div class="settings-item"><span class="settings-item-label">إجمالي الساعات حسب الشهر</span><button class="btn btn-sm btn-primary" onclick="generateReport('monthlySummary')"><i class="fas fa-eye"></i> عرض</button></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- الإعدادات -->
+        <section id="page-settings" class="page">
+            <div class="page-header"><div><h2 class="page-title"><i class="fas fa-cog"></i> الإعدادات</h2><p class="page-subtitle">إدارة البيانات والنسخ الاحتياطي وإعدادات النظام</p></div></div>
+            <div class="settings-section">
+                <div class="settings-card">
+                    <h3><i class="fas fa-calendar-alt"></i> إعدادات العام الدراسي</h3>
+                    <div class="form-group"><label class="form-label">العام الدراسي الحالي</label><input type="text" class="form-control" id="settingsSchoolYear" placeholder="مثال: 2024/2025"></div>
+                    <button class="btn btn-primary btn-block" onclick="saveSchoolYear()"><i class="fas fa-save"></i> حفظ العام الدراسي</button>
+                </div>
+                <div class="settings-card">
+                    <h3><i class="fas fa-database"></i> النسخ الاحتياطي</h3>
+                    <div class="settings-item"><span class="settings-item-label">تصدير جميع البيانات (JSON)</span><button class="btn btn-sm btn-success" onclick="exportData()"><i class="fas fa-download"></i> تصدير</button></div>
+                    <div class="settings-item"><span class="settings-item-label">استيراد البيانات من ملف</span><button class="btn btn-sm btn-primary" onclick="document.getElementById('importFile').click()"><i class="fas fa-upload"></i> استيراد</button><input type="file" id="importFile" accept=".json" style="display:none;" onchange="importData(event)"></div>
+                    <div class="settings-item"><span class="settings-item-label">حذف جميع البيانات</span><button class="btn btn-sm btn-danger" onclick="confirmClearAll()"><i class="fas fa-trash"></i> حذف الكل</button></div>
+                </div>
+                <div class="settings-card">
+                    <h3><i class="fas fa-image"></i> شعار المؤسسة</h3>
+                    <p class="text-muted mb-2" style="font-size:0.85rem;">الشعار الحالي هو شعار النسر السوري المعتمد. لتبديله:</p>
+                    <div class="d-flex gap-1 align-center"><button class="btn btn-sm btn-primary" onclick="document.getElementById('logoFile').click()"><i class="fas fa-upload"></i> رفع شعار جديد</button><button class="btn btn-sm btn-secondary" onclick="resetLogo()"><i class="fas fa-undo"></i> استعادة الافتراضي</button></div>
+                    <input type="file" id="logoFile" accept="image/*" style="display:none;" onchange="uploadLogo(event)">
+                </div>
+                <div class="settings-card pwa-settings-card">
+                    <h3><i class="fas fa-mobile-alt"></i> تطبيق الهاتف PWA</h3>
+                    <p class="text-muted mb-2" style="font-size:0.85rem;">يمكن تثبيت البرنامج على الهاتف ليعمل بواجهة مستقلة مثل تطبيق أندرويد، مع حفظ البيانات محلياً.</p>
+                    <div class="settings-item"><span class="settings-item-label">حالة التطبيق</span><span class="badge badge-success" id="pwaStateBadge"><i class="fas fa-check-circle"></i> جاهز للتثبيت</span></div>
+                    <button class="btn btn-primary btn-block" id="settingsInstallBtn" onclick="installPWA()" style="display:none;"><i class="fas fa-download"></i> تثبيت التطبيق على الهاتف</button>
+                    <button class="btn btn-secondary btn-block" onclick="showPage('dashboard'); showToast('success','وضع التطبيق','يمكنك إضافة الموقع إلى الشاشة الرئيسية من متصفح الهاتف إذا لم يظهر زر التثبيت.')"><i class="fas fa-circle-info"></i> تعليمات التثبيت</button>
+                </div>
+                <div class="settings-card">
+                    <h3><i class="fas fa-info-circle"></i> معلومات النظام</h3>
+                    <div class="settings-item"><span class="settings-item-label">عدد المدرسات</span><span class="fw-bold text-primary" id="settingsTeacherCount">0</span></div>
+                    <div class="settings-item"><span class="settings-item-label">سجلات الدوام</span><span class="fw-bold text-primary" id="settingsAttendanceCount">0</span></div>
+                    <div class="settings-item"><span class="settings-item-label">سجلات الغياب</span><span class="fw-bold text-primary" id="settingsAbsenceCount">0</span></div>
+                    <div class="settings-item"><span class="settings-item-label">العام الدراسي</span><span class="fw-bold text-primary" id="settingsCurrentYearDisplay">--</span></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ===== النوافذ المنبثقة ===== -->
+
+    <!-- نافذة المدرسة -->
+    <div class="modal-overlay" id="teacherModal">
+        <div class="modal modal-lg">
+            <div class="modal-header"><h3 class="modal-title"><i class="fas fa-chalkboard-teacher"></i> <span id="teacherModalTitle">إضافة مدرسة</span></h3><button class="modal-close" onclick="closeModal('teacherModal')">&times;</button></div>
+            <div class="modal-body">
+                <form id="teacherForm" onsubmit="saveTeacher(event)">
+                    <input type="hidden" id="teacherId">
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">الرقم التسلسلي <span class="required">*</span></label><input type="number" class="form-control" id="teacherSerial" required min="1"></div>
+                        <div class="form-group"><label class="form-label">تاريخ المباشرة <span class="required">*</span></label><input type="date" class="form-control" id="teacherStartDate" required></div>
+                    </div>
+                    <div class="form-group"><label class="form-label">الاسم الثلاثي <span class="required">*</span></label><input type="text" class="form-control" id="teacherName" required></div>
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">المادة <span class="required">*</span></label><input type="text" class="form-control" id="teacherSubject" required></div>
+                        <div class="form-group"><label class="form-label">نوع التعيين <span class="required">*</span></label>
+                            <div class="radio-group">
+                                <label class="radio-item" id="radioInside"><input type="radio" name="teacherType" value="inside" onchange="toggleHourlyRate()" required> <span>داخل الملاك</span></label>
+                                <label class="radio-item" id="radioOutside"><input type="radio" name="teacherType" value="outside" onchange="toggleHourlyRate()"> <span>خارج الملاك</span></label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">أجر الساعة (ل.س) <span id="hourlyRateRequired" style="display:none;" class="required">*</span></label><input type="number" class="form-control" id="teacherHourlyRate" min="0" step="0.01" disabled placeholder="للمدرسات خارج الملاك فقط"></div>
+                        <div class="form-group"><label class="form-label">رقم الهاتف</label><input type="tel" class="form-control" id="teacherPhone"></div>
+                    </div>
+                    <div class="form-group"><label class="form-label">ملاحظات</label><textarea class="form-control" id="teacherNotes" rows="3"></textarea></div>
+                    <div class="form-actions"><button type="button" class="btn btn-secondary" onclick="closeModal('teacherModal')">إلغاء</button><button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> حفظ</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة الدوام -->
+    <div class="modal-overlay" id="attendanceModal">
+        <div class="modal">
+            <div class="modal-header"><h3 class="modal-title"><i class="fas fa-clipboard-check"></i> <span id="attendanceModalTitle">تسجيل دوام أسبوعي</span></h3><button class="modal-close" onclick="closeModal('attendanceModal')">&times;</button></div>
+            <div class="modal-body">
+                <form id="attendanceForm" onsubmit="saveAttendance(event)">
+                    <input type="hidden" id="attendanceId">
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">الشهر <span class="required">*</span></label><select class="form-control" id="attendanceMonth" required><option value="">-- اختر الشهر --</option></select></div>
+                        <div class="form-group"><label class="form-label">الأسبوع <span class="required">*</span></label><select class="form-control" id="attendanceWeek" required><option value="1">الأسبوع الأول</option><option value="2">الأسبوع الثاني</option><option value="3">الأسبوع الثالث</option><option value="4">الأسبوع الرابع</option><option value="5">الأسبوع الخامس</option></select></div>
+                    </div>
+                    <div class="form-group"><label class="form-label">المدرسة <span class="required">*</span></label><select class="form-control" id="attendanceTeacher" required onchange="fillAttendanceSubject()"><option value="">-- اختر المدرسة --</option></select></div>
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">المادة</label><input type="text" class="form-control" id="attendanceSubject" readonly></div>
+                        <div class="form-group"><label class="form-label">عدد الساعات الفعلية <span class="required">*</span></label><input type="number" class="form-control" id="attendanceHours" required min="0.5" step="0.5" value="1"></div>
+                    </div>
+                    <div class="form-group"><label class="form-label">ملاحظات</label><textarea class="form-control" id="attendanceNotes" rows="2"></textarea></div>
+                    <div class="form-actions"><button type="button" class="btn btn-secondary" onclick="closeModal('attendanceModal')">إلغاء</button><button type="submit" class="btn btn-success"><i class="fas fa-save"></i> حفظ</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة الغياب -->
+    <div class="modal-overlay" id="absenceModal">
+        <div class="modal">
+            <div class="modal-header"><h3 class="modal-title"><i class="fas fa-user-times"></i> <span id="absenceModalTitle">تسجيل غياب أسبوعي</span></h3><button class="modal-close" onclick="closeModal('absenceModal')">&times;</button></div>
+            <div class="modal-body">
+                <form id="absenceForm" onsubmit="saveAbsence(event)">
+                    <input type="hidden" id="absenceId">
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">الشهر <span class="required">*</span></label><select class="form-control" id="absenceMonth" required><option value="">-- اختر الشهر --</option></select></div>
+                        <div class="form-group"><label class="form-label">الأسبوع <span class="required">*</span></label><select class="form-control" id="absenceWeek" required><option value="1">الأسبوع الأول</option><option value="2">الأسبوع الثاني</option><option value="3">الأسبوع الثالث</option><option value="4">الأسبوع الرابع</option><option value="5">الأسبوع الخامس</option></select></div>
+                    </div>
+                    <div class="form-group"><label class="form-label">المدرسة <span class="required">*</span></label><select class="form-control" id="absenceTeacher" required><option value="">-- اختر المدرسة --</option></select></div>
+                    <div class="form-row">
+                        <div class="form-group"><label class="form-label">ساعات الغياب <span class="required">*</span></label><input type="number" class="form-control" id="absenceHours" required min="0.5" step="0.5" value="1"></div>
+                        <div class="form-group"><label class="form-label">سبب الغياب <span class="required">*</span></label><select class="form-control" id="absenceReason" required><option value="">-- اختر السبب --</option><option value="مرض">مرض</option><option value="إجازة">إجازة</option><option value="ظرف طارئ">ظرف طارئ</option><option value="مأمورية">مأمورية</option><option value="أخرى">أخرى</option></select></div>
+                    </div>
+                    <div class="form-group"><label class="form-label">ملاحظات</label><textarea class="form-control" id="absenceNotes" rows="2"></textarea></div>
+                    <div class="form-actions"><button type="button" class="btn btn-secondary" onclick="closeModal('absenceModal')">إلغاء</button><button type="submit" class="btn btn-danger"><i class="fas fa-save"></i> حفظ</button></div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة اختيار التقرير -->
+    <div class="modal-overlay" id="reportModal">
+        <div class="modal modal-sm">
+            <div class="modal-header"><h3 class="modal-title"><i class="fas fa-file-alt"></i> <span id="reportModalTitle">اختيار</span></h3><button class="modal-close" onclick="closeModal('reportModal')">&times;</button></div>
+            <div class="modal-body" id="reportModalContent"></div>
+        </div>
+    </div>
+
+    <!-- نافذة التأكيد -->
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal modal-sm">
+            <div class="modal-header"><h3 class="modal-title"><i class="fas fa-exclamation-triangle"></i> تأكيد</h3><button class="modal-close" onclick="closeModal('confirmModal')">&times;</button></div>
+            <div class="modal-body"><p id="confirmMessage" style="font-size:0.95rem;"></p></div>
+            <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('confirmModal')">إلغاء</button><button class="btn btn-danger" id="confirmOkBtn">تأكيد الحذف</button></div>
+        </div>
+    </div>
+
+    <!-- منطقة الطباعة -->
+    <div class="print-area" id="printArea"></div>
+
+    <!-- حاوية الإشعارات -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        /* ============================================================
+           نظام إدارة ساعات المدرسات - ثانوية السيدة عائشة رضي الله عنها
+           ============================================================ */
+
+        const STORAGE_KEYS = {
+            TEACHERS: 'aisha_teachers',
+            ATTENDANCE: 'aisha_attendance',
+            ABSENCE: 'aisha_absence',
+            SETTINGS: 'aisha_settings'
+        };
+
+        const ARABIC_MONTHS = [
+            'كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران',
+            'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'
+        ];
+        const ARABIC_WEEKS = ['الأسبوع الأول', 'الأسبوع الثاني', 'الأسبوع الثالث', 'الأسبوع الرابع', 'الأسبوع الخامس'];
+        const DEFAULT_LOGO_URL =
+            'https://z-cdn-media.chatglm.cn/files/1b221835-ba1a-4cad-9e8c-54d9d5819734.png?auth_key=1886009435-f3f04f64120f489d988ac1cc7781af1e-0-175e3a4d023e54badc253d499faa24c5';
+
+        let db = {
+            teachers: [],
+            attendance: [],
+            absence: [],
+            settings: {
+                schoolName: 'ثانوية السيدة عائشة رضي الله عنها الشرعية للبنات',
+                director: 'رحيمة العزالدين',
+                secretary: 'عائشة العثمان',
+                currency: 'ليرة سورية',
+                schoolYear: '2024/2025',
+                logo: DEFAULT_LOGO_URL
+            }
+        };
+
+        function loadDatabase() {
+            try {
+                db.teachers = JSON.parse(localStorage.getItem(STORAGE_KEYS.TEACHERS)) || [];
+                db.attendance = JSON.parse(localStorage.getItem(STORAGE_KEYS.ATTENDANCE)) || [];
+                db.absence = JSON.parse(localStorage.getItem(STORAGE_KEYS.ABSENCE)) || [];
+                const savedSettings = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS));
+                if (savedSettings) db.settings = { ...db.settings, ...savedSettings };
+            } catch (e) {
+                console.error('خطأ في تحميل البيانات:', e);
+            }
+        }
+
+        function saveDatabase() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.TEACHERS, JSON.stringify(db.teachers));
+                localStorage.setItem(STORAGE_KEYS.ATTENDANCE, JSON.stringify(db.attendance));
+                localStorage.setItem(STORAGE_KEYS.ABSENCE, JSON.stringify(db.absence));
+                localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(db.settings));
+                return true;
+            } catch (e) {
+                console.error('خطأ في حفظ البيانات:', e);
+                showToast('error', 'خطأ', 'حدث خطأ أثناء حفظ البيانات');
+                return false;
+            }
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '-';
+            const d = new Date(dateStr);
+            return `${String(d.getDate()).padStart(2, '0')} ${ARABIC_MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+        }
+
+        function formatNumber(num) {
+            return Number(num || 0).toLocaleString('ar-EG', { maximumFractionDigits: 2 });
+        }
+
+        function formatCurrency(num) {
+            return `${formatNumber(num)} ل.س`;
+        }
+
+        function showToast(type, title, message) {
+            const icons = { success: 'fa-check-circle', error: 'fa-times-circle', warning: 'fa-exclamation-triangle' };
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML =
+                `<i class="fas ${icons[type]}"></i><div class="toast-content"><div class="toast-title">${title}</div><div class="toast-message">${message}</div></div>`;
+            document.getElementById('toastContainer').appendChild(toast);
+            setTimeout(() => {
+                toast.style.animation = 'slideInLeft 0.3s ease reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function openModal(id) { document.getElementById(id).classList.add('active'); }
+
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+
+        function showConfirm(message, callback) {
+            document.getElementById('confirmMessage').textContent = message;
+            const okBtn = document.getElementById('confirmOkBtn');
+            const newBtn = okBtn.cloneNode(true);
+            okBtn.parentNode.replaceChild(newBtn, okBtn);
+            newBtn.addEventListener('click', () => { closeModal('confirmModal');
+                callback(); });
+            openModal('confirmModal');
+        }
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(`page-${pageId}`).classList.add('active');
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            const desktopTab = document.querySelector(`.nav-tab[data-page="${pageId}"]`);
+            if (desktopTab) desktopTab.classList.add('active');
+            document.querySelectorAll('.mobile-nav-item').forEach(t => t.classList.toggle('active', t.dataset.mobilePage === pageId));
+            if (pageId === 'dashboard') updateDashboard();
+            if (pageId === 'teachers') renderTeachersTable();
+            if (pageId === 'attendance') renderAttendanceTable();
+            if (pageId === 'absence') renderAbsenceTable();
+            if (pageId === 'salaries') renderSalariesTable();
+            if (pageId === 'settings') updateSettingsStats();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /* ===== المدرسات ===== */
+        function openTeacherModal(id = null) {
+            const form = document.getElementById('teacherForm');
+            form.reset();
+            document.getElementById('teacherId').value = '';
+            if (id) {
+                const t = db.teachers.find(x => x.id === id);
+                if (!t) return;
+                document.getElementById('teacherModalTitle').textContent = 'تعديل بيانات مدرسة';
+                document.getElementById('teacherId').value = t.id;
+                document.getElementById('teacherSerial').value = t.serial;
+                document.getElementById('teacherName').value = t.name;
+                document.getElementById('teacherSubject').value = t.subject;
+                document.querySelector(`input[name="teacherType"][value="${t.type}"]`).checked = true;
+                document.getElementById('teacherHourlyRate').value = t.hourlyRate || '';
+                document.getElementById('teacherPhone').value = t.phone || '';
+                document.getElementById('teacherStartDate').value = t.startDate || '';
+                document.getElementById('teacherNotes').value = t.notes || '';
+            } else {
+                document.getElementById('teacherModalTitle').textContent = 'إضافة مدرسة جديدة';
+                document.getElementById('teacherSerial').value = db.teachers.length + 1;
+                document.getElementById('teacherStartDate').value = new Date().toISOString().split('T')[0];
+            }
+            toggleHourlyRate();
+            openModal('teacherModal');
+        }
+
+        function toggleHourlyRate() {
+            const selected = document.querySelector('input[name="teacherType"]:checked');
+            const input = document.getElementById('teacherHourlyRate');
+            const req = document.getElementById('hourlyRateRequired');
+            document.getElementById('radioInside').classList.remove('selected');
+            document.getElementById('radioOutside').classList.remove('selected');
+            if (selected && selected.value === 'outside') {
+                input.disabled = false;
+                req.style.display = 'inline';
+                document.getElementById('radioOutside').classList.add('selected');
+            } else {
+                input.disabled = true;
+                input.value = '';
+                req.style.display = 'none';
+                document.getElementById('radioInside').classList.add('selected');
+            }
+        }
+
+        function saveTeacher(e) {
+            e.preventDefault();
+            const type = document.querySelector('input[name="teacherType"]:checked').value;
+            if (type === 'outside' && !document.getElementById('teacherHourlyRate').value) {
+                showToast('error', 'خطأ', 'يرجى إدخال أجر الساعة للمدرسة خارج الملاك');
+                return;
+            }
+            const data = {
+                serial: parseInt(document.getElementById('teacherSerial').value),
+                name: document.getElementById('teacherName').value.trim(),
+                subject: document.getElementById('teacherSubject').value.trim(),
+                type: type,
+                hourlyRate: type === 'outside' ? parseFloat(document.getElementById('teacherHourlyRate').value) : 0,
+                phone: document.getElementById('teacherPhone').value.trim(),
+                startDate: document.getElementById('teacherStartDate').value,
+                notes: document.getElementById('teacherNotes').value.trim()
+            };
+            const id = document.getElementById('teacherId').value;
+            if (id) {
+                const idx = db.teachers.findIndex(t => t.id === parseInt(id));
+                if (idx !== -1) { data.id = parseInt(id);
+                    db.teachers[idx] = data;
+                    showToast('success', 'تم التحديث', 'تم تحديث بيانات المدرسة بنجاح'); }
+            } else {
+                data.id = Date.now();
+                db.teachers.push(data);
+                showToast('success', 'تم الحفظ', 'تمت إضافة المدرسة بنجاح');
+            }
+            if (saveDatabase()) { closeModal('teacherModal');
+                renderTeachersTable();
+                updateDashboard(); }
+        }
+
+        function deleteTeacher(id) {
+            const t = db.teachers.find(x => x.id === id);
+            if (!t) return;
+            showConfirm(`هل أنت متأكدة من حذف المدرسة "${t.name}"؟ سيتم حذف جميع سجلات الدوام والغياب المرتبطة بها.`, () => {
+                db.teachers = db.teachers.filter(x => x.id !== id);
+                db.attendance = db.attendance.filter(x => x.teacherId !== id);
+                db.absence = db.absence.filter(x => x.teacherId !== id);
+                if (saveDatabase()) { showToast('success', 'تم الحذف', 'تم حذف المدرسة بنجاح');
+                    renderTeachersTable();
+                    updateDashboard(); }
+            });
+        }
+
+        function renderTeachersTable() {
+            const search = document.getElementById('teacherSearch').value.toLowerCase();
+            const typeFilter = document.getElementById('teacherTypeFilter').value;
+            const sortBy = document.getElementById('teacherSortBy').value;
+            let filtered = db.teachers.filter(t => {
+                const match = !search || t.name.toLowerCase().includes(search) || t.subject.toLowerCase().includes(search);
+                return match && (!typeFilter || t.type === typeFilter);
+            });
+            filtered.sort((a, b) => {
+                if (sortBy === 'name') return a.name.localeCompare(b.name, 'ar');
+                if (sortBy === 'subject') return a.subject.localeCompare(b.subject, 'ar');
+                return a.serial - b.serial;
+            });
+            const tbody = document.getElementById('teachersTableBody');
+            const empty = document.getElementById('teachersEmptyState');
+            if (filtered.length === 0) { tbody.innerHTML = '';
+                empty.style.display = 'block'; return; }
+            empty.style.display = 'none';
+            tbody.innerHTML = filtered.map(t =>
+                `<tr>
+              <td>${t.serial}</td>
+              <td class="fw-bold">${t.name}</td>
+              <td>${t.subject}</td>
+              <td><span class="badge ${t.type === 'inside' ? 'badge-success' : 'badge-warning'}"><i class="fas ${t.type === 'inside' ? 'fa-check-circle' : 'fa-clock'}"></i> ${t.type === 'inside' ? 'داخل الملاك' : 'خارج الملاك'}</span></td>
+              <td>${t.type === 'outside' ? `<span class="currency">${formatNumber(t.hourlyRate)}</span> ل.س` : '-'}</td>
+              <td>${t.phone || '-'}</td>
+              <td>${formatDate(t.startDate)}</td>
+              <td><div class="table-actions">
+                <button class="btn btn-icon btn-sm btn-primary" onclick="openTeacherModal(${t.id})"><i class="fas fa-edit"></i></button>
+                <button class="btn btn-icon btn-sm btn-outline" onclick="printTeacherCard(${t.id})"><i class="fas fa-print"></i></button>
+                <button class="btn btn-icon btn-sm btn-danger" onclick="deleteTeacher(${t.id})"><i class="fas fa-trash"></i></button>
+              </div></td>
+            </tr>`).join('');
+        }
+
+        /* ===== الدوام ===== */
+        function populateMonths() {
+            ['attendanceMonth', 'absenceMonth'].forEach(id => {
+                const sel = document.getElementById(id);
+                if (sel) sel.innerHTML = '<option value="">-- اختر الشهر --</option>' + ARABIC_MONTHS.map((m, i) =>
+                    `<option value="${i}">${m}</option>`).join('');
+            });
+        }
+
+        function openAttendanceModal(id = null) {
+            if (!db.teachers.length) { showToast('warning', 'تنبيه', 'يجب إضافة مدرسات أولاً');
+                showPage('teachers'); return; }
+            const form = document.getElementById('attendanceForm');
+            form.reset();
+            document.getElementById('attendanceId').value = '';
+            const sel = document.getElementById('attendanceTeacher');
+            sel.innerHTML = '<option value="">-- اختر المدرسة --</option>' + db.teachers.map(t =>
+                `<option value="${t.id}">${t.name} - ${t.subject}</option>`).join('');
+            if (id) {
+                const r = db.attendance.find(x => x.id === id);
+                if (!r) return;
+                document.getElementById('attendanceModalTitle').textContent = 'تعديل سجل دوام';
+                document.getElementById('attendanceId').value = r.id;
+                document.getElementById('attendanceMonth').value = r.month;
+                document.getElementById('attendanceWeek').value = r.week;
+                document.getElementById('attendanceTeacher').value = r.teacherId;
+                fillAttendanceSubject();
+                document.getElementById('attendanceHours').value = r.hours;
+                document.getElementById('attendanceNotes').value = r.notes || '';
+            } else {
+                document.getElementById('attendanceModalTitle').textContent = 'تسجيل دوام أسبوعي جديد';
+                document.getElementById('attendanceMonth').value = new Date().getMonth();
+            }
+            openModal('attendanceModal');
+        }
+
+        function fillAttendanceSubject() {
+            const t = db.teachers.find(x => x.id === parseInt(document.getElementById('attendanceTeacher').value));
+            document.getElementById('attendanceSubject').value = t ? t.subject : '';
+        }
+
+        function saveAttendance(e) {
+            e.preventDefault();
+            const id = document.getElementById('attendanceId').value;
+            const data = {
+                month: parseInt(document.getElementById('attendanceMonth').value),
+                week: parseInt(document.getElementById('attendanceWeek').value),
+                teacherId: parseInt(document.getElementById('attendanceTeacher').value),
+                subject: document.getElementById('attendanceSubject').value,
+                hours: parseFloat(document.getElementById('attendanceHours').value),
+                notes: document.getElementById('attendanceNotes').value.trim()
+            };
+            if (id) {
+                const idx = db.attendance.findIndex(x => x.id === parseInt(id));
+                if (idx !== -1) { data.id = parseInt(id);
+                    db.attendance[idx] = data;
+                    showToast('success', 'تم التحديث', 'تم تحديث سجل الدوام بنجاح'); }
+            } else { data.id = Date.now();
+                db.attendance.push(data);
+                showToast('success', 'تم الحفظ', 'تم تسجيل الدوام الأسبوعي بنجاح'); }
+            if (saveDatabase()) { closeModal('attendanceModal');
+                renderAttendanceTable();
+                updateDashboard(); }
+        }
+
+        function deleteAttendance(id) {
+            showConfirm('هل أنت متأكدة من حذف سجل الدوام؟', () => {
+                db.attendance = db.attendance.filter(x => x.id !== id);
+                if (saveDatabase()) { showToast('success', 'تم الحذف', 'تم حذف سجل الدوام بنجاح');
+                    renderAttendanceTable();
+                    updateDashboard(); }
+            });
+        }
+
+        function renderAttendanceTable() {
+            updateMonthFilter('attendanceMonthFilter');
+            const search = document.getElementById('attendanceSearch').value.toLowerCase();
+            const monthFilter = document.getElementById('attendanceMonthFilter').value;
+            let filtered = db.attendance.filter(a => {
+                const t = db.teachers.find(x => x.id === a.teacherId);
+                const nameMatch = !search || (t && t.name.toLowerCase().includes(search));
+                const monthMatch = monthFilter === "" || a.month === parseInt(monthFilter);
+                return nameMatch && monthMatch;
+            });
+            const tbody = document.getElementById('attendanceTableBody');
+            const empty = document.getElementById('attendanceEmptyState');
+            if (filtered.length === 0) { tbody.innerHTML = '';
+                empty.style.display = 'block'; return; }
+            empty.style.display = 'none';
+            tbody.innerHTML = filtered.map((a, idx) => {
+                const t = db.teachers.find(x => x.id === a.teacherId);
+                return `<tr>
+              <td>${idx + 1}</td>
+              <td>${ARABIC_MONTHS[a.month]}</td>
+              <td>${ARABIC_WEEKS[a.week - 1]}</td>
+              <td class="fw-bold">${t ? t.name : 'محذوفة'}</td>
+              <td>${a.subject || (t ? t.subject : '-')}</td>
+              <td><span class="hours-badge">${a.hours}</span></td>
+              <td>${a.notes || '-'}</td>
+              <td><div class="table-actions">
+                <button class="btn btn-icon btn-sm btn-primary" onclick="openAttendanceModal(${a.id})"><i class="fas fa-edit"></i></button>
+                <button class="btn btn-icon btn-sm btn-danger" onclick="deleteAttendance(${a.id})"><i class="fas fa-trash"></i></button>
+              </div></td>
+            </tr>`;
+            }).join('');
+        }
+
+        /* ===== الغياب ===== */
+        function openAbsenceModal(id = null) {
+            if (!db.teachers.length) { showToast('warning', 'تنبيه', 'يجب إضافة مدرسات أولاً');
+                showPage('teachers'); return; }
+            const form = document.getElementById('absenceForm');
+            form.reset();
+            document.getElementById('absenceId').value = '';
+            const sel = document.getElementById('absenceTeacher');
+            sel.innerHTML = '<option value="">-- اختر المدرسة --</option>' + db.teachers.map(t =>
+                `<option value="${t.id}">${t.name} - ${t.subject}</option>`).join('');
+            if (id) {
+                const r = db.absence.find(x => x.id === id);
+                if (!r) return;
+                document.getElementById('absenceModalTitle').textContent = 'تعديل سجل غياب';
+                document.getElementById('absenceId').value = r.id;
+                document.getElementById('absenceMonth').value = r.month;
+                document.getElementById('absenceWeek').value = r.week;
+                document.getElementById('absenceTeacher').value = r.teacherId;
+                document.getElementById('absenceHours').value = r.hours;
+                document.getElementById('absenceReason').value = r.reason;
+                document.getElementById('absenceNotes').value = r.notes || '';
+            } else {
+                document.getElementById('absenceModalTitle').textContent = 'تسجيل غياب أسبوعي جديد';
+                document.getElementById('absenceMonth').value = new Date().getMonth();
+            }
+            openModal('absenceModal');
+        }
+
+        function saveAbsence(e) {
+            e.preventDefault();
+            const id = document.getElementById('absenceId').value;
+            const data = {
+                month: parseInt(document.getElementById('absenceMonth').value),
+                week: parseInt(document.getElementById('absenceWeek').value),
+                teacherId: parseInt(document.getElementById('absenceTeacher').value),
+                hours: parseFloat(document.getElementById('absenceHours').value),
+                reason: document.getElementById('absenceReason').value,
+                notes: document.getElementById('absenceNotes').value.trim()
+            };
+            if (id) {
+                const idx = db.absence.findIndex(x => x.id === parseInt(id));
+                if (idx !== -1) { data.id = parseInt(id);
+                    db.absence[idx] = data;
+                    showToast('success', 'تم التحديث', 'تم تحديث سجل الغياب بنجاح'); }
+            } else { data.id = Date.now();
+                db.absence.push(data);
+                showToast('success', 'تم الحفظ', 'تم تسجيل الغياب الأسبوعي بنجاح'); }
+            if (saveDatabase()) { closeModal('absenceModal');
+                renderAbsenceTable();
+                updateDashboard(); }
+        }
+
+        function deleteAbsence(id) {
+            showConfirm('هل أنت متأكدة من حذف سجل الغياب؟', () => {
+                db.absence = db.absence.filter(x => x.id !== id);
+                if (saveDatabase()) { showToast('success', 'تم الحذف', 'تم حذف سجل الغياب بنجاح');
+                    renderAbsenceTable();
+                    updateDashboard(); }
+            });
+        }
+
+        function renderAbsenceTable() {
+            updateMonthFilter('absenceMonthFilter');
+            const search = document.getElementById('absenceSearch').value.toLowerCase();
+            const monthFilter = document.getElementById('absenceMonthFilter').value;
+            let filtered = db.absence.filter(a => {
+                const t = db.teachers.find(x => x.id === a.teacherId);
+                const nameMatch = !search || (t && t.name.toLowerCase().includes(search));
+                const monthMatch = monthFilter === "" || a.month === parseInt(monthFilter);
+                return nameMatch && monthMatch;
+            });
+            const tbody = document.getElementById('absenceTableBody');
+            const empty = document.getElementById('absenceEmptyState');
+            if (filtered.length === 0) { tbody.innerHTML = '';
+                empty.style.display = 'block'; return; }
+            empty.style.display = 'none';
+            tbody.innerHTML = filtered.map((a, idx) => {
+                const t = db.teachers.find(x => x.id === a.teacherId);
+                return `<tr>
+              <td>${idx + 1}</td>
+              <td>${ARABIC_MONTHS[a.month]}</td>
+              <td>${ARABIC_WEEKS[a.week - 1]}</td>
+              <td class="fw-bold">${t ? t.name : 'محذوفة'}</td>
+              <td><span class="badge badge-danger">${a.hours} ساعة</span></td>
+              <td><span class="badge badge-info">${a.reason}</span></td>
+              <td>${a.notes || '-'}</td>
+              <td><div class="table-actions">
+                <button class="btn btn-icon btn-sm btn-primary" onclick="openAbsenceModal(${a.id})"><i class="fas fa-edit"></i></button>
+                <button class="btn btn-icon btn-sm btn-danger" onclick="deleteAbsence(${a.id})"><i class="fas fa-trash"></i></button>
+              </div></td>
+            </tr>`;
+            }).join('');
+        }
+
+        /* ===== المستحقات ===== */
+        function calculateTeacherStats(teacherId, month = null) {
+            const att = db.attendance.filter(a => a.teacherId === teacherId && (month === null || a.month === month));
+            const abs = db.absence.filter(a => a.teacherId === teacherId && (month === null || a.month === month));
+            const totalHours = att.reduce((s, a) => s + a.hours, 0);
+            const absenceHours = abs.reduce((s, a) => s + a.hours, 0);
+            return { totalHours, absenceHours, netHours: totalHours - absenceHours };
+        }
+
+        function renderSalariesTable() {
+            updateMonthFilter('salaryMonthFilter');
+            const monthFilter = document.getElementById('salaryMonthFilter').value;
+            const typeFilter = document.getElementById('salaryTypeFilter').value;
+            const month = monthFilter !== '' ? parseInt(monthFilter) : null;
+            let filtered = db.teachers.filter(t => !typeFilter || t.type === typeFilter);
+            filtered.sort((a, b) => a.serial - b.serial);
+            let totalAllHours = 0,
+                totalAllAbsence = 0,
+                totalAllNet = 0,
+                totalAllAmount = 0;
+            const tbody = document.getElementById('salariesTableBody');
+            const empty = document.getElementById('salariesEmptyState');
+            if (filtered.length === 0) { tbody.innerHTML = '';
+                empty.style.display = 'block'; return; }
+            empty.style.display = 'none';
+            tbody.innerHTML = filtered.map(t => {
+                const stats = calculateTeacherStats(t.id, month);
+                const amount = t.type === 'outside' ? stats.netHours * t.hourlyRate : 0;
+                totalAllHours += stats.totalHours;
+                totalAllAbsence += stats.absenceHours;
+                totalAllNet += stats.netHours;
+                totalAllAmount += amount;
+                return `<tr>
+              <td>${t.serial}</td>
+              <td class="fw-bold">${t.name}</td>
+              <td>${t.subject}</td>
+              <td><span class="badge ${t.type === 'inside' ? 'badge-success' : 'badge-warning'}">${t.type === 'inside' ? 'داخل الملاك' : 'خارج الملاك'}</span></td>
+              <td><span class="hours-badge">${stats.totalHours}</span></td>
+              <td><span class="badge badge-danger">${stats.absenceHours}</span></td>
+              <td><span class="badge badge-info">${stats.netHours}</span></td>
+              <td>${t.type === 'outside' ? `<span class="currency">${formatNumber(t.hourlyRate)}</span> ل.س` : '-'}</td>
+              <td>${t.type === 'outside' ? `<span class="currency fw-bold">${formatNumber(amount)}</span> ل.س` : '<span class="text-muted">-</span>'}</td>
+              <td><button class="btn btn-icon btn-sm btn-outline" onclick="printTeacherSalary(${t.id}, ${month !== null ? month : -1})"><i class="fas fa-print"></i></button></td>
+            </tr>`;
+            }).join('');
+            // إجمالي
+            tbody.innerHTML += `<tr style="background:var(--bg-alt);font-weight:700;">
+            <td colspan="4" class="text-center">الإجمالي</td>
+            <td><span class="hours-badge">${formatNumber(totalAllHours)}</span></td>
+            <td><span class="badge badge-danger">${formatNumber(totalAllAbsence)}</span></td>
+            <td><span class="badge badge-info">${formatNumber(totalAllNet)}</span></td>
+            <td>-</td>
+            <td><span class="currency">${formatNumber(totalAllAmount)}</span> ل.س</td>
+            <td>-</td>
+          </tr>`;
+            document.getElementById('salaryStatTotal').textContent = formatNumber(totalAllHours);
+            document.getElementById('salaryStatAbsence').textContent = formatNumber(totalAllAbsence);
+            document.getElementById('salaryStatNet').textContent = formatNumber(totalAllNet);
+            document.getElementById('salaryStatTotalAmount').textContent = formatNumber(totalAllAmount);
+        }
+
+        function exportSalariesToExcel() {
+            const monthFilter = document.getElementById('salaryMonthFilter').value;
+            const typeFilter = document.getElementById('salaryTypeFilter').value;
+            const month = monthFilter !== '' ? parseInt(monthFilter) : null;
+            let filtered = db.teachers.filter(t => !typeFilter || t.type === typeFilter);
+            filtered.sort((a, b) => a.serial - b.serial);
+            if (!filtered.length) { showToast('warning', 'تنبيه', 'لا توجد بيانات للتصدير'); return; }
+            const data = filtered.map(t => {
+                const stats = calculateTeacherStats(t.id, month);
+                const amount = t.type === 'outside' ? stats.netHours * t.hourlyRate : 0;
+                return {
+                    'الرقم التسلسلي': t.serial,
+                    'الاسم الثلاثي': t.name,
+                    'المادة': t.subject,
+                    'نوع التعيين': t.type === 'inside' ? 'داخل الملاك' : 'خارج الملاك',
+                    'ساعات التدريس': stats.totalHours,
+                    'ساعات الغياب': stats.absenceHours,
+                    'صافي الساعات': stats.netHours,
+                    'أجر الساعة': t.type === 'outside' ? t.hourlyRate : '-',
+                    'المستحقات (ل.س)': t.type === 'outside' ? amount : '-'
+                };
+            });
+            const ws = XLSX.utils.json_to_sheet(data);
+            ws['!cols'] = [{ wch: 15 }, { wch: 30 }, { wch: 20 }, { wch: 15 }, { wch: 15 }, { wch: 15 }, { wch: 15 },
+            { wch: 15 }, { wch: 20 }];
+            const wb = XLSX.utils.book_new();
+            if (!wb.Workbook) wb.Workbook = {};
+            wb.Workbook.Views = [{ RTL: true }];
+            XLSX.utils.book_append_sheet(wb, ws, 'المستحقات');
+            const monthName = month !== null ? ARABIC_MONTHS[month] : 'الكل';
+            XLSX.writeFile(wb, `كشف المستحقات - ${monthName}.xlsx`);
+            showToast('success', 'تم التصدير', 'تم تصدير ملف Excel بنجاح');
+        }
+
+        /* ===== لوحة التحكم ===== */
+        function updateDashboard() {
+            const total = db.teachers.length;
+            const inside = db.teachers.filter(t => t.type === 'inside').length;
+            const outside = db.teachers.filter(t => t.type === 'outside').length;
+            let totalHours = 0,
+                totalAbsence = 0;
+            db.teachers.forEach(t => {
+                const s = calculateTeacherStats(t.id);
+                totalHours += s.totalHours;
+                totalAbsence += s.absenceHours;
+            });
+            const net = totalHours - totalAbsence;
+            let salaries = 0;
+            db.teachers.filter(t => t.type === 'outside').forEach(t => {
+                const s = calculateTeacherStats(t.id);
+                salaries += s.netHours * t.hourlyRate;
+            });
+            document.getElementById('statTotalTeachers').textContent = total;
+            document.getElementById('statInsideTeachers').textContent = inside;
+            document.getElementById('statOutsideTeachers').textContent = outside;
+            document.getElementById('statTotalHours').textContent = formatNumber(totalHours);
+            document.getElementById('statTotalAbsence').textContent = formatNumber(totalAbsence);
+            document.getElementById('statNetHours').textContent = formatNumber(net);
+            document.getElementById('statTotalSalaries').textContent = formatNumber(salaries);
+        }
+
+        /* ===== التقارير والطباعة ===== */
+        function openReportModal(type) {
+            const content = document.getElementById('reportModalContent');
+            const title = document.getElementById('reportModalTitle');
+            if (type === 'single') {
+                title.textContent = 'تقرير مدرسة واحدة';
+                content.innerHTML =
+                    `<div class="form-group"><label class="form-label">اختر المدرسة</label><select class="form-control" id="reportTeacherSelect"><option value="">-- اختر --</option>${db.teachers.map(t => `<option value="${t.id}">${t.name} - ${t.subject}</option>`).join('')}</select></div>
+              <div class="form-group"><label class="form-label">الشهر</label><select class="form-control" id="reportMonthSelect"><option value="-1">كل الأشهر</option>${ARABIC_MONTHS.map((m,i) => `<option value="${i}">${m}</option>`).join('')}</select></div>
+              <div class="form-actions"><button class="btn btn-primary btn-block" onclick="generateSingleReport()"><i class="fas fa-print"></i> عرض وطباعة</button></div>`;
+            } else if (type === 'monthly') {
+                title.textContent = 'تقرير الساعات الشهرية';
+                content.innerHTML =
+                    `<div class="form-group"><label class="form-label">الشهر</label><select class="form-control" id="reportMonthSelect">${ARABIC_MONTHS.map((m,i) => `<option value="${i}" ${i === new Date().getMonth() ? 'selected' : ''}>${m}</option>`).join('')}</select></div>
+              <div class="form-actions"><button class="btn btn-primary btn-block" onclick="generateMonthlyReport()"><i class="fas fa-print"></i> عرض وطباعة</button></div>`;
+            }
+            openModal('reportModal');
+        }
+
+        function generateReport(type) {
+            switch (type) {
+                case 'all':
+                    printAllTeachersReport();
+                    break;
+                case 'inside':
+                case 'outside':
+                    printTeachersByTypeReport(type);
+                    break;
+                case 'absence':
+                    printAbsenceReport();
+                    break;
+                case 'salaries':
+                    printSalariesReport();
+                    break;
+                case 'monthlySummary':
+                    printMonthlySummaryReport();
+                    break;
+            }
+        }
+
+        function generateSingleReport() {
+            const tid = parseInt(document.getElementById('reportTeacherSelect').value);
+            const month = parseInt(document.getElementById('reportMonthSelect').value);
+            if (!tid) { showToast('warning', 'تنبيه', 'يرجى اختيار المدرسة'); return; }
+            closeModal('reportModal');
+            printTeacherReport(tid, month);
+        }
+
+        function generateMonthlyReport() {
+            const month = parseInt(document.getElementById('reportMonthSelect').value);
+            closeModal('reportModal');
+            printMonthlyReport(month);
+        }
+
+        /* ===== دوال الطباعة ===== */
+        function doPrint(content) {
+            const printArea = document.getElementById('printArea');
+            printArea.innerHTML = content;
+            // تأخير قصير لضمان عرض المحتوى قبل الطباعة
+            setTimeout(() => {
+                window.print();
+                // تنظيف المنطقة بعد الطباعة بفترة كافية
+                setTimeout(() => {
+                    printArea.innerHTML = '';
+                }, 2000);
+            }, 300);
+        }
+
+        function getPrintLogo() {
+            return `<img src="${db.settings.logo}" class="print-logo" alt="شعار">`;
+        }
+
+        function getPrintHeader(reportTitle) {
+            const today = new Date();
+            const dateStr = formatDate(today.toISOString().split('T')[0]);
+            const month = ARABIC_MONTHS[today.getMonth()];
+            return `<div class="print-header">
+            ${getPrintLogo()}
+            <h2>ثانوية السيدة عائشة رضي الله عنها الشرعية للبنات</h2>
+            <p><strong>المديرة:</strong> رحيمة العزالدين &nbsp;|&nbsp; <strong>أمينة السر:</strong> عائشة العثمان</p>
+            <p><strong>التاريخ:</strong> ${dateStr} &nbsp;|&nbsp; <strong>الشهر:</strong> ${month} &nbsp;|&nbsp; <strong>العام الدراسي:</strong> ${db.settings.schoolYear}</p>
+            <h3 style="margin-top:0.5rem;color:#c9a961;">${reportTitle}</h3>
+          </div>`;
+        }
+
+        function getPrintFooter() {
+            return `<div class="print-footer">
+            <div class="print-signature"><p>مديرة الثانوية</p><div class="line">رحيمة العزالدين</div></div>
+            <div class="print-signature"><p>أمينة السر</p><div class="line">عائشة العثمان</div></div>
+          </div>`;
+        }
+
+        function printTeacherCard(id) {
+            const t = db.teachers.find(x => x.id === id);
+            if (!t) return;
+            const content = getPrintHeader('بطاقة تعريف مدرسة') +
+                `<div class="print-info-box">
+              <div><strong>الرقم التسلسلي:</strong> ${t.serial}</div>
+              <div><strong>الاسم:</strong> ${t.name}</div>
+              <div><strong>المادة:</strong> ${t.subject}</div>
+              <div><strong>نوع التعيين:</strong> ${t.type === 'inside' ? 'داخل الملاك' : 'خارج الملاك'}</div>
+              <div><strong>أجر الساعة:</strong> ${t.type === 'outside' ? formatCurrency(t.hourlyRate) : '-'}</div>
+              <div><strong>رقم الهاتف:</strong> ${t.phone || '-'}</div>
+              <div><strong>تاريخ المباشرة:</strong> ${formatDate(t.startDate)}</div>
+            </div>${t.notes ? `<p style="margin:1rem 0;"><strong>ملاحظات:</strong> ${t.notes}</p>` : ''}${getPrintFooter()}`;
+            doPrint(content);
+        }
+
+        function printTeacherReport(teacherId, month = -1) {
+            const t = db.teachers.find(x => x.id === teacherId);
+            if (!t) return;
+            const stats = calculateTeacherStats(teacherId, month !== -1 ? month : null);
+            const amount = t.type === 'outside' ? stats.netHours * t.hourlyRate : 0;
+            const monthName = month !== -1 ? ARABIC_MONTHS[month] : 'جميع الأشهر';
+            const attendanceRecords = db.attendance.filter(a => a.teacherId === teacherId && (month === -1 || a.month === month))
+                .sort((a, b) => a.month - b.month || a.week - b.week);
+            const absenceRecords = db.absence.filter(a => a.teacherId === teacherId && (month === -1 || a.month === month))
+                .sort((a, b) => a.month - b.month || a.week - b.week);
+
+            let content = getPrintHeader(`تقرير مدرسة - ${monthName}`) +
+                `<div class="print-info-box">
+              <div><strong>اسم المدرسة:</strong> ${t.name}</div>
+              <div><strong>المادة:</strong> ${t.subject}</div>
+              <div><strong>نوع التعيين:</strong> ${t.type === 'inside' ? 'داخل الملاك' : 'خارج الملاك'}</div>
+              <div><strong>أجر الساعة:</strong> ${t.type === 'outside' ? formatCurrency(t.hourlyRate) : '-'}</div>
+            </div>
+            <h3 style="margin:1rem 0 0.5rem;color:#1a4d3a;">ملخص الساعات</h3>
+            <table class="print-table"><thead><tr><th>ساعات التدريس</th><th>ساعات الغياب</th><th>صافي الساعات</th><th>المستحقات</th></tr></thead>
+            <tbody><tr><td>${stats.totalHours}</td><td>${stats.absenceHours}</td><td>${stats.netHours}</td><td>${t.type === 'outside' ? formatCurrency(amount) : '-'}</td></tr></tbody></table>
+
+            <h3 style="margin:1.5rem 0 0.5rem;color:#1a4d3a;">تفاصيل الدوام الأسبوعي</h3>
+            <table class="print-table"><thead><tr><th>الشهر</th><th>الأسبوع</th><th>الساعات</th><th>ملاحظات</th></tr></thead>
+            <tbody>${attendanceRecords.length === 0 ? '<tr><td colspan="4">لا توجد سجلات</td></tr>' :
+              attendanceRecords.map(a => `<tr><td>${ARABIC_MONTHS[a.month]}</td><td>${ARABIC_WEEKS[a.week-1]}</td><td>${a.hours}</td><td>${a.notes || '-'}</td></tr>`).join('')}
+            </tbody></table>
+
+            <h3 style="margin:1.5rem 0 0.5rem;color:#1a4d3a;">تفاصيل الغياب الأسبوعي</h3>
+            <table class="print-table"><thead><tr><th>الشهر</th><th>الأسبوع</th><th>ساعات الغياب</th><th>السبب</th></tr></thead>
+            <tbody>${absenceRecords.length === 0 ? '<tr><td colspan="4">لا توجد سجلات غياب</td></tr>' :
+              absenceRecords.map(a => `<tr><td>${ARABIC_MONTHS[a.month]}</td><td>${ARABIC_WEEKS[a.week-1]}</td><td>${a.hours}</td><td>${a.reason}</td></tr>`).join('')}
+            </tbody></table>${getPrintFooter()}`;
+            doPrint(content);
+        }
+
+        function printAllTeachersReport() {
+            if (!db.teachers.length) { showToast('warning', 'تنبيه', 'لا توجد بيانات'); return; }
+            let content = getPrintHeader('تقرير جميع المدرسات') +
+                `<table class="print-table"><thead><tr><th>#</th><th>الاسم</th><th>المادة</th><th>نوع التعيين</th><th>الهاتف</th><th>تاريخ المباشرة</th></tr></thead>
+            <tbody>${db.teachers.map(t => `<tr><td>${t.serial}</td><td>${t.name}</td><td>${t.subject}</td><td>${t.type === 'inside' ? 'داخل الملاك' : 'خارج الملاك'}</td><td>${t.phone || '-'}</td><td>${formatDate(t.startDate)}</td></tr>`).join('')}
+            </tbody></table>${getPrintFooter()}`;
+            doPrint(content);
+        }
+
+        function printTeachersByTypeReport(type) {
+            const filtered = db.teachers.filter(t => t.type === type);
+            if (!filtered.length) { showToast('warning', 'تنبيه', 'لا توجد بيانات'); return; }
+            const title = type === 'inside' ? 'تقرير المدرسات داخل الملاك' : 'تقرير المدرسات خارج الملاك';
+            let content = getPrintHeader(title) +
+                `<table class="print-table"><thead><tr><th>#</th><th>الاسم</th><th>المادة</th>${type === 'outside' ? '<th>أجر الساعة</th>' : ''}<th>الهاتف</th></tr></thead>
+            <tbody>${filtered.map(t => `<tr><td>${t.serial}</td><td>${t.name}</td><td>${t.subject}</td>${type === 'outside' ? `<td>${formatCurrency(t.hourlyRate)}</td>` : ''}<td>${t.phone || '-'}</td></tr>`).join('')}
+            </tbody></table>${getPrintFooter()}`;
+            doPrint(content);
+        }
+
+        function printAbsenceReport() {
+            if (!db.absence.length) { showToast('warning', 'تنبيه', 'لا توجد سجلات غياب'); return; }
+            const records = [...db.absence].sort((a, b) => a.month - b.month || a.week - b.week);
+            let content = getPrintHeader('تقرير الغياب الأسبوعي') +
+                `<table class="print-table"><thead><tr><th>#</th><th>الشهر</th><th>الأسبوع</th><th>المدرسة</th><th>ساعات الغياب</th><th>السبب</th></tr></thead>
+            <tbody>${records.map((a, idx) => {
+              const t = db.teachers.find(x => x.id === a.teacherId);
+              return `<tr><td>${idx+1}</td><td>${ARABIC_MONTHS[a.month]}</td><td>${ARABIC_WEEKS[a.week-1]}</td><td>${t ? t.name : 'محذوفة'}</td><td>${a.hours}</td><td>${a.reason}</td></tr>`;
+            }).join('')}
+            </tbody></table>${getPrintFooter()}`;
+            doPrint(content);
+        }
+
+        function printSalariesReport() {
+            const outside = db.teachers.filter(t => t.type === 'outside');
+            if (!outside.length) { showToast('warning', 'تنبيه', 'لا توجد مدرسات خارج الملاك'); return; }
+            let totalAmount = 0,
+                totalHours = 0,
+                totalAbsence = 0,
+                totalNet = 0;
+            outside.forEach(t => {
+                const s = calculateTeacherStats(t.id);
+                totalHours += s.totalHours;
+                totalAbsence += s.absenceHours;
+                totalNet += s.netHours;
+                totalAmount += s.netHours * t.hourlyRate;
+            });
+            let content = getPrintHeader('تقرير المستحقات المالية') +
+                `<table class="print-table"><thead><tr><th>#</th><th>الاسم</th><th>ساعات التدريس</th><th>ساعات الغياب</th><th>صافي الساعات</th><th>أجر الساعة</th><th>المستحقات</th></tr></thead>
+            <tbody>${outside.map(t => {
+              const s = calculateTeacherStats(t.id);
+              const amt = s.netHours * t.hourlyRate;
+              return `<tr><td>${t.serial}</td><td>${t.name}</td><td>${s.totalHours}</td><td>${s.absenceHours}</td><td>${s.netHours}</td><td>${formatCurrency(t.hourlyRate)}</td><td>${formatCurrency(amt)}</td></tr>`;
+            }).join('')}
+            <tr style="font-weight:700;background:#f5f3ee;"><td colspan="2">الإجمالي</td><td>${totalHours}</td><td>${totalAbsence}</td><td>${totalNet}</td><td>-</td><td>${formatCurrency(totalAmount)}</td></tr>
+            </tbody></table>${getPrintFooter()}`;
+            doPrint(content);
+        }
+
+        function printMonthlyReport(month) {
+            const monthName = ARABIC_MONTHS[month];
+            const records = db.attendance.filter(a => a.month === month);
+            const absRecords = db.absence.filter(a => a.month === month);
+            let content = getPrintHeader(`تقرير الساعات الشهرية - ${monthName}`) +
+                `<h3 style="margin:1rem 0 0.5rem;color:#1a4d3a;">سجلات الدوام</h3>
+            <table class="print-table"><thead><tr><th>#</th><th>الأسبوع</th><th>المدرسة</th><th>الساعات</th></tr></thead>
+            <tbody>${records.length === 0 ? '<tr><td colspan="4">لا توجد سجلات</td></tr>' :
+              records.sort((a,b) => a.week - b.week).map((a, idx) => {
+                const t = db.teachers.find(x => x.id === a.teacherId);
+                return `<tr><td>${idx+1}</td><td>${ARABIC_WEEKS[a.week-1]}</td><td>${t ? t.name : 'محذوفة'}</td><td>${a.hours}</td></tr>`;
+              }).join('')}
+            </tbody></table>
+            <h3 style="margin:1.5rem 0 0.5rem;color:#1a4d3a;">سجلات الغياب</h3>
+            <table class="print-table"><thead><tr><th>#</th><th>الأسبوع</th><th>المدرسة</th><th>ساعات الغياب</th><th>السبب</th></tr></thead>
+            <tbody>${absRecords.length === 0 ? '<tr><td colspan="5">لا توجد سجلات غياب</td></tr>' :
+              absRecords.sort((a,b) => a.week - b.week).map((a, idx) => {
+                const t = db.teachers.find(x => x.id === a.teacherId);
+                return `<tr><td>${idx+1}</td><td>${ARABIC_WEEKS[a.week-1]}</td><td>${t ? t.name : 'محذوفة'}</td><td>${a.hours}</td><td>${a.reason}</td></tr>`;
+              }).join('')}
+            </tbody></table>${getPrintFooter()}`;
+            doPrint(content);
+        }
+
+        function printMonthlySummaryReport() {
+            if (!db.teachers.length) { showToast('warning', 'تنبيه', 'لا توجد بيانات'); return; }
+            let content = getPrintHeader('إجمالي الساعات حسب الشهر لكل مدرسة') +
+                `<table class="print-table"><thead><tr><th>#</th><th>المدرسة</th>${ARABIC_MONTHS.map(m => `<th>${m}</th>`).join('')}<th>الإجمالي</th></tr></thead>
+            <tbody>${db.teachers.map(t => {
+              let rowTotal = 0;
+              const cells = ARABIC_MONTHS.map((_, idx) => {
+                const s = calculateTeacherStats(t.id, idx);
+                rowTotal += s.netHours;
+                return `<td>${s.netHours > 0 ? s.netHours : '-'}</td>`;
+              }).join('');
+              return `<tr><td>${t.serial}</td><td>${t.name}</td>${cells}<td><strong>${rowTotal}</strong></td></tr>`;
+            }).join('')}
+            </tbody></table>${getPrintFooter()}`;
+            doPrint(content);
+        }
+
+        function printTeacherSalary(teacherId, month = -1) {
+            printTeacherReport(teacherId, month);
+        }
+
+        /* ===== الإعدادات ===== */
+        function exportData() {
+            const data = { teachers: db.teachers, attendance: db.attendance, absence: db.absence, settings: db.settings,
+                exportDate: new Date().toISOString() };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `نسخة احتياطية - ${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('success', 'تم التصدير', 'تم تصدير النسخة الاحتياطية بنجاح');
+        }
+
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    showConfirm('سيتم استبدال جميع البيانات الحالية بالبيانات المستوردة. هل أنت متأكدة؟', () => {
+                        if (data.teachers) db.teachers = data.teachers;
+                        if (data.attendance) db.attendance = data.attendance;
+                        if (data.absence) db.absence = data.absence;
+                        if (data.settings) db.settings = { ...db.settings, ...data.settings };
+                        if (saveDatabase()) { showToast('success', 'تم الاستيراد', 'تم استيراد البيانات بنجاح');
+                            updateAll(); }
+                    });
+                } catch (err) { showToast('error', 'خطأ', 'الملف غير صالح'); }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function confirmClearAll() {
+            showConfirm('سيتم حذف جميع البيانات نهائياً (المدرسات، الدوام، الغياب). هذا الإجراء لا يمكن التراجع عنه. هل أنت متأكدة?', () => {
+                db.teachers = [];
+                db.attendance = [];
+                db.absence = [];
+                if (saveDatabase()) { showToast('success', 'تم الحذف', 'تم حذف جميع البيانات بنجاح');
+                    updateAll(); }
+            });
+        }
+
+        function uploadLogo(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (file.size > 500000) { showToast('warning', 'تنبيه', 'حجم الصورة كبير، يرجى اختيار صورة أصغر من 500KB'); return; }
+            const reader = new FileReader();
+            reader.onload = (e) => { db.settings.logo = e.target.result;
+                saveDatabase();
+                updateLogo();
+                showToast('success', 'تم الرفع', 'تم تحديث الشعار بنجاح'); };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function resetLogo() {
+            showConfirm('هل تريدين استعادة الشعار الافتراضي (النسر السوري)؟', () => {
+                db.settings.logo = DEFAULT_LOGO_URL;
+                saveDatabase();
+                updateLogo();
+                showToast('success', 'تم', 'تم استعادة الشعار الافتراضي');
+            });
+        }
+
+        function updateLogo() {
+            document.getElementById('logoContainer').innerHTML = `<img src="${db.settings.logo}" alt="شعار الثانوية">`;
+        }
+
+        function saveSchoolYear() {
+            const year = document.getElementById('settingsSchoolYear').value.trim();
+            if (!year) { showToast('error', 'خطأ', 'يرجى إدخال العام الدراسي'); return; }
+            db.settings.schoolYear = year;
+            if (saveDatabase()) { updateCurrentDate(); updateMobileHero();
+                showToast('success', 'تم الحفظ', 'تم تحديث العام الدراسي بنجاح'); }
+        }
+
+        function updateSettingsStats() {
+            document.getElementById('settingsTeacherCount').textContent = db.teachers.length;
+            document.getElementById('settingsAttendanceCount').textContent = db.attendance.length;
+            document.getElementById('settingsAbsenceCount').textContent = db.absence.length;
+            document.getElementById('settingsSchoolYear').value = db.settings.schoolYear;
+            document.getElementById('settingsCurrentYearDisplay').textContent = db.settings.schoolYear;
+        }
+
+        function updateMonthFilter(elementId) {
+            const sel = document.getElementById(elementId);
+            const current = sel.value;
+            const used = new Set();
+            db.attendance.forEach(a => used.add(a.month));
+            db.absence.forEach(a => used.add(a.month));
+            const opts = '<option value="">كل الأشهر</option>' +
+                Array.from(used).sort((a, b) => a - b).map(m => `<option value="${m}">${ARABIC_MONTHS[m]}</option>`).join('');
+            if (sel.innerHTML !== opts) {
+                sel.innerHTML = opts;
+                if (current !== '' && Array.from(sel.options).some(o => o.value === current)) sel.value = current;
+            }
+        }
+
+        function updateCurrentDate() {
+            const now = new Date();
+            document.getElementById('currentDate').textContent = formatDate(now.toISOString().split('T')[0]);
+            document.getElementById('currentMonth').textContent = ARABIC_MONTHS[now.getMonth()];
+            document.getElementById('currentYear').textContent = db.settings.schoolYear;
+        }
+
+        function updateAll() {
+            updateDashboard();
+            renderTeachersTable();
+            renderAttendanceTable();
+            renderAbsenceTable();
+            renderSalariesTable();
+            updateSettingsStats();
+            updateLogo();
+        }
+
+
+        /* ===== PWA: التثبيت والعمل المستقل ===== */
+        let deferredInstallPrompt = null;
+
+        function setNetworkStatus() {
+            const badge = document.getElementById('networkStatus');
+            if (!badge) return;
+            const online = navigator.onLine;
+            badge.classList.toggle('network-offline', !online);
+            badge.innerHTML = online
+                ? '<i class="fas fa-circle"></i> متصل'
+                : '<i class="fas fa-circle"></i> دون اتصال';
+            const status = document.getElementById('mobileStatusText');
+            if (status) status.textContent = online ? 'جاهز لإدارة الساعات والبيانات' : 'يعمل دون اتصال — البيانات محفوظة على الهاتف';
+        }
+
+        function updateMobileHero() {
+            const now = new Date();
+            const date = document.getElementById('mobileHeroDate');
+            const year = document.getElementById('mobileHeroYear');
+            if (date) date.textContent = formatDate(now.toISOString().split('T')[0]);
+            if (year) year.textContent = db.settings.schoolYear || '1448هـ';
+        }
+
+        function toggleInstallButton() {
+            const btn = document.getElementById('desktopInstallBtn');
+            const sbtn = document.getElementById('settingsInstallBtn');
+            const visible = !!deferredInstallPrompt && !window.matchMedia('(display-mode: standalone)').matches;
+            if (btn) btn.style.display = visible ? 'inline-flex' : 'none';
+            if (sbtn) sbtn.style.display = visible ? 'flex' : 'none';
+        }
+
+        async function installPWA() {
+            if (!deferredInstallPrompt) {
+                toggleInstallButton();
+                return;
+            }
+            deferredInstallPrompt.prompt();
+            const choice = await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            toggleInstallButton();
+            if (choice.outcome === 'accepted') showToast('success', 'تم التثبيت', 'تمت إضافة البرنامج إلى شاشة الهاتف.');
+        }
+
+        function registerPWA() {
+            if (!('serviceWorker' in navigator)) return;
+            navigator.serviceWorker.register('./sw.js').then(() => {
+                const badge = document.getElementById('pwaStateBadge');
+                if (badge) badge.innerHTML = '<i class="fas fa-check-circle"></i> يعمل كتطبيق PWA';
+            }).catch(() => {});
+        }
+
+        window.addEventListener('beforeinstallprompt', (event) => {
+            event.preventDefault();
+            deferredInstallPrompt = event;
+            toggleInstallButton();
+        });
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            toggleInstallButton();
+            showToast('success', 'مرحباً بالتطبيق', 'أصبح البرنامج مثبتاً ويعمل بشكل مستقل على الهاتف.');
+        });
+        window.addEventListener('online', setNetworkStatus);
+        window.addEventListener('offline', setNetworkStatus);
+
+        /* ===== تهيئة ===== */
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDatabase();
+            populateMonths();
+            updateCurrentDate();
+            updateMobileHero();
+            setNetworkStatus();
+            registerPWA();
+            toggleInstallButton();
+
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.addEventListener('click', () => showPage(tab.dataset.page));
+            });
+
+            document.querySelectorAll('.modal-overlay').forEach(overlay => {
+                overlay.addEventListener('click', (e) => {
+                    if (e.target === overlay) overlay.classList.remove('active');
+                });
+            });
+
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    document.querySelectorAll('.modal-overlay.active').forEach(m => m.classList.remove('active'));
+                }
+            });
+
+            updateAll();
+        });
+    </script>
+
+</body>
+</html>
